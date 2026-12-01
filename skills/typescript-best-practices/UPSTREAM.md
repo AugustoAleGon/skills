@@ -1,7 +1,7 @@
 # typescript-best-practices provenance
 
 - Source: https://github.com/cursor/plugins (the `pstack` plugin).
-- Pinned commit: `8b3326d99fd4b993cb33a24dad8af03175c642c5`.
+- Pinned commit: `837719080ab799afe01f1ed142f0feb64a6302bf`.
 - Imported/adapted paths:
   - `pstack/skills/typescript-best-practices/`
   - `pstack/skills/principle-type-system-discipline/SKILL.md`
@@ -74,3 +74,12 @@ Use the collection's maintenance skill to compare the pinned paths with a
 desired upstream commit. Preserve the standalone references, portable entry
 point, example corrections, and license. Update `sources.json` and this file
 together and rerun the collection's required checks.
+
+## Upstream review: 2026-11-30
+
+Reviewed `8b3326d99fd4b993cb33a24dad8af03175c642c5` →
+`837719080ab799afe01f1ed142f0feb64a6302bf`. Adopted the condensed
+boundary and type-system principles, including trusting validated types rather
+than trusting internal code unconditionally. Kept the standalone relative link,
+portable entry point, and corrected examples in `references/patterns.md`.
+Other imported files and the MIT license are unchanged.
