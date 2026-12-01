@@ -1,0 +1,34 @@
+# Update collected skills — 2026-11-30
+Update existing imports while preserving standalone adaptations and exclusions.
+Branch: `chore/skills-update-2026-11-30`; base: `40194ac480e4187c8a79f52b688739f49490f772`; delivery: ask-on-risk (only at publishing); runner: Python 3.14 unittest plus repository/import checks.
+
+## Specs
+- S1: "Let's update the skills" — apply reviewed updates to existing imports, preserve local adaptations/licenses, update provenance together, and run required repository and affected-import checks. No new imports or remote publishing authorized.
+- S2: "Let's use gpt-6.2-sol" — use the available replacement for the unavailable assigned worker model.
+
+## Tasks
+- T1 | S1,S2 | delegated | complete | ASD-STE100 update and regressions; commit `2b47ba6`. Risk: item 3 (shared linter behavior).
+- T2 | S1,S2 | delegated | complete | Diagram Design update, parser checks and browser-output safeguards; commit `7d3f96c`. Risk: items 2,3 (HTML execution guidance and shared parser).
+- T3 | S1,S2 | delegated | complete | UI/UX Pro Max update, standalone tests and safe output persistence; commit `d26aeb8`. Risk: items 1,3 (existing files and shared CLI behavior).
+- T4 | S1 | inline | complete | TypeScript `4b50e10`, Web omission `bd0a778`; manifest and README included with each owning bundle.
+- T5 | S1 | delegated verification | complete | Full checks and independent verification of named risks; evidence recorded below and in this closing documentation commit.
+
+## Log
+- L1 — User request: "Let's update the skills"
+- L2 — User model approval: "Let's use gpt-6.2-sol"
+- L3 — Fresh report: `/private/tmp/collected-skills-review.E2Mjh9/report/report.json`. 27 imports across 11 repositories; five content updates, 22 unchanged. No missing paths, skipped special files or license changes. Preserve exclusion of 21st-ai; discovered candidates are not imported.
+- L4 — Writer trigger: ASD, Diagram and UI/UX are independent multi-file units requiring several minutes, with disjoint skill/test surfaces. Parent owns git, sources.json, README and this log. Forecast approximately 8,000 authored changed lines including imported data/examples/tests; keep coherent bundle commits rather than artificial 400-line splits. No push or PR requested.
+- L5 — Test-first applies to deterministic behavior changes; passive reference/provenance changes use structural readback. Workers must preserve local helpers and prior behavior, run focused tests and base/current differential probes, and keep scratch outside the checkout. Full collection/installation checks follow integration. Playwright is absent from Python 3.14; do not claim browser runtime proof.
+- L6 — RDD is on (global). Assess normalized work units and request candidate consent only through native returned transitions when review is due. No review has run yet.
+
+- L7 — Writer returns: ASD focused 19/19, selftest and intentional fixture pass; 14 unchanged differential cases plus 9 intended changes. Diagram focused 11/11 after parent pin integration, 19 legacy differential matches, six static/geometry checks; PDF browser rendering skipped (Playwright absent). UI focused 8/8, bundled 212/212, validator 12 domains/23 stacks, 17 legacy differential matches. Parent reran all three focused suites plus Vercel 3/3 and collection validator (29 skills).
+- L8 — T4 adopted TypeScript principles and reviewed Web offline snapshot as an intentional omission, advancing both reviewed pins. README reflects PDF/preview requirements. All five provenance pins match sources.json. Passive prose/provenance uses structural checks, no meaningful RED.
+- L9 — Initial native assessment reported high/unassessable because new files were untracked. No review started. Stage only authorized paths and reassess after validation; do not infer approval. Optional skill-creator validator lacks PyYAML; repository frontmatter/provenance checks passed instead.
+
+- L10 — Integrated verification: root unittest 58/58 including three real Skills CLI installation tests (skills@1.9.1); collection validator 29 skills; UXAudit 34 manifests and 32/32 fixtures; STE selftest; all five MJS syntax checks pass. Isolated npm configuration/cache used. Independent verifier found no candidate-caused blockers across S1/S2, legacy CLI probes, parser boundaries, no-overwrite and output consistency. Optional browser rendering and PyYAML-based quick_validate remain unrun; no host-runtime claim.
+- L11 — Refreshed ignored .atl/skill-registry.md (76 entries). Authorized staged candidate: 64 paths, 5,154 changed lines; native assessment high (shared behavior and process boundary), review due. Awaiting candidate-specific consent before native review. Local commits still pending; no remote delivery. Upstream report retained; worker scratch cleaned after recording results.
+
+- L12 — 2026-12-01 user: "granted". Exact native START failed before review with `lens_context_budget_exceeded`; no review authority or receipt was created. No retry of the same candidate. Presented the required handoff; user: "2" (Continue without reporting). Ran the captured decline once and validated `declined_this_candidate` with exact target match. Follow-up STATUS still offered START; did not restart against the user's explicit choice. No GitHub operations or review-mode changes.
+- L13 — Created five coherent local work-unit commits, each including its provenance revision and relevant tests/docs. Native per-unit assessment: ASD high (477 changed lines), Diagram high (1,797), UI high (2,792), TypeScript medium/under_budget (50), Web medium/under_budget (14). High-risk content remains unreviewed by native RDD at the user's choice; no approval or receipt is claimed. Independent functional verification stands. Native assessment temporarily refused untracked future-unit files; staging those already-authorized files resolved assessment without changing source bytes.
+- L14 — Running change count before this closing log: 5,130 additions plus deletions. Bundle coherence and imported examples/data justify exceeding the advisory 400-line slice heuristic; rollback boundaries are the individual bundle commits, including their tests and manifest entries. No publishing requested, so no PR-chain choice is needed. Final code bytes match the verified candidate; only README grammar and this bookkeeping changed afterward. Final collection validation (29 skills) and diff whitespace checks passed. Browser/PDF rendering and the optional PyYAML-based validator remain unrun; no host-runtime coverage is claimed.
+- L15 — Completed local update. Keep the upstream report for exact old/new revisions, diffs, candidates and exclusions. No new skills imported; 21st-ai remains excluded. Next action is human review of the branch; push/PR/merge were not requested and were not performed.
