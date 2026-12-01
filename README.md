@@ -135,7 +135,10 @@ instructions, examples, and links to further guidance.
 - **UI/UX Pro Max:** Requires Python 3.10+; its local search uses only the standard
   library. Resolve script paths from the loaded skill directory, not the project
   working directory. Design-system persistence is opt-in; overwrites require
-  explicit authorization. It supplements existing design systems and workflows.
+  explicit authorization. Optional token exports and HTML previews use the same
+  overwrite protection; non-persisted previews default to a temporary directory.
+  Opening a preview may fetch Google Fonts; generation itself is local.
+  It supplements existing design systems and workflows.
 - **UXAudit:** Requires Node.js 20+, Python 3.10+, Playwright Chromium, image
   viewing, and fresh subagent contexts. Start the app's development server first.
   Reports default to `.agents/uxaudit/`. See [setup and host requirements](skills/uxaudit/SKILL.md).

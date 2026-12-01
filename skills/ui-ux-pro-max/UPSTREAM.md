@@ -1,7 +1,7 @@
 # Upstream provenance
 
 - Repository: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>
-- Revision: `4f2dbb67e64969a9a30ab00742f2d55d66ddec2b`
+- Revision: `8dcc92c1970fa40d204dcdcce42bda9862371501`
 - Imported paths: `.claude/skills/ui-ux-pro-max/**`, repository-root `LICENSE`
 - License: MIT; the upstream root `LICENSE` is included as `LICENSE`.
 
@@ -10,18 +10,31 @@
 - Retained the upstream search engine, local datasets, references, fixtures, and tests from `.claude/skills/ui-ux-pro-max` as one self-contained bundle.
 - Updated `SKILL.md` to invoke `scripts/search.py` from the absolute directory containing the loaded `SKILL.md`, with a quoted placeholder that supports spaces. Removed the Claude-specific `CLAUDE_PLUGIN_ROOT` assumption; no installer, user-home path, or project working-directory assumption is required.
 - Narrowed skill discovery so this reference supplements an existing design system and component workflow (including 21st UI) rather than replacing them. Dedicated UX audits remain outside this reference; use dedicated UX-audit tooling if available.
-- Normalized whitespace-only lines in `scripts/design_system.py`, including one blank docstring line. Verified that its Python AST is unchanged apart from that docstring whitespace; no runtime logic or output strings changed. The upstream CLI still writes only when `--persist` is passed; overwriting an existing master requires `--force`.
+- Preserve normalized whitespace in `scripts/design_system.py` and normalized line endings in `data/styles.csv`.
+- Keep plain design-system JSON output compatible with the prior CLI. The new token and preview metadata appears only when requested. Require explicit authorization for project-file persistence and for overwriting with `--force`; a standalone preview normally writes to a temp file.
+- Unlike upstream, persist requested token and preview files only as a set with their newly written Master. An existing Master or a requested sidecar blocks writing the set unless `--force` was supplied. A run without sidecars still allows a new page override beside an existing Master.
 
 ## Upstream repository-only tests omitted
 
-The following upstream tests are not part of this standalone skill bundle because they depend on repository-root maintenance or whole-repository packaging tools absent from `.claude/skills/ui-ux-pro-max`. They do not test the shipped search CLI or design-system generator runtime. Runtime CLI portability is covered locally by `tests/test_ui_ux_pro_max.py`.
+The following upstream tests or cases depend on repository-level tools absent from `.claude/skills/ui-ux-pro-max`. Runtime CLI portability is covered locally by `tests/test_ui_ux_pro_max.py`.
 
 - `scripts/tests/test_catalog_refresh.py` — invokes repository-root `scripts/refresh-google-fonts.py` and `scripts/refresh-icon-catalog.py` to test offline catalog-generation pipelines.
 - `scripts/tests/test_catalog_summary_line_endings.py` — imports repository-root `scripts/generate-catalog-summary.py` and checks generated snapshot hashes.
 - `scripts/tests/test_relevance_evaluator.py` — imports repository-root `scripts/evaluate-relevance.py` and tests relevance-evaluation metrics and fixtures.
 - `scripts/tests/test_skill_script_paths.py` — scans both repository-wide `.claude/skills` and `cli/assets/skills` trees and depends on the root catalog-summary generator; it is an asset-packaging check, not a runtime CLI test.
+- The Node round-trip in `scripts/tests/test_design_system_tokens.py` — depends on the repository-only `cli/assets/skills/design-system/scripts/generate-tokens.cjs`. Retain the standalone token export, persistence, and CLI checks.
 
 ## Update history
+
+### 2026-11-30 — `8dcc92c1970fa40d204dcdcce42bda9862371501`
+
+Reviewed the upstream changes from `4f2dbb67e64969a9a30ab00742f2d55d66ddec2b` and imported:
+
+- PySide6/QSS stack data and routing, two map product profiles and palettes, map and form UX guidance, ambient motion presets, and the matching validation and provenance data.
+- Exact hex palette lookup, Arabic search synonyms, and optional locale-aware design previews.
+- Token JSON/CSS exports and HTML previews, with standalone output paths and safeguards for existing Master and sidecar files. Opening a preview can request Google Fonts.
+
+Kept the local IME test and quick-reference ordering. Adapted form and map reference tests to inspect the bundled reference instead of repository templates. Did not import changes to the relevance-evaluator benchmark fixtures or the repository-only tests above.
 
 ### 2026-11-09 — `4f2dbb67e64969a9a30ab00742f2d55d66ddec2b`
 

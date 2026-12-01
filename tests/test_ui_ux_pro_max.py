@@ -74,13 +74,110 @@ class UiUxProMaxCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="no-write project ") as raw_cwd:
             result = self.run_cli(
                 "therapy clinic appointment booking", "--design-system", "--json",
-                "--project-name", "Therapy Clinic", cwd=raw_cwd,
+                "--project-name", "Therapy Clinic", "--output-dir", raw_cwd, cwd=raw_cwd,
             )
             self.assertEqual(0, result.returncode, result.stderr)
             payload = json.loads(result.stdout)
             self.assertIsNone(payload["persistence"])
             self.assertIn("design_system", payload)
-            self.assertFalse((Path(raw_cwd) / "design-system").exists())
+            self.assertEqual({"design_system", "persistence"}, set(payload))
+            self.assertTrue({"lang", "direction", "color_mode"}.isdisjoint(payload["design_system"]))
+            self.assertTrue(
+                {"tailwind_config", "category"}.isdisjoint(payload["design_system"]["typography"]),
+            )
+            self.assertEqual([], list(Path(raw_cwd).iterdir()))
+
+    def test_token_export_stdout_does_not_write_without_persist(self):
+        with tempfile.TemporaryDirectory(prefix="token export ") as raw_cwd:
+            dtcg = self.run_cli(
+                "fintech dashboard", "--design-system", "--tokens", "dtcg",
+                "--output-dir", raw_cwd, cwd=raw_cwd,
+            )
+            css = self.run_cli(
+                "fintech dashboard", "--design-system", "--tokens", "css", cwd=raw_cwd,
+            )
+            self.assertEqual((0, ""), (dtcg.returncode, dtcg.stderr))
+            self.assertEqual((0, ""), (css.returncode, css.stderr))
+            color = json.loads(dtcg.stdout)["color"]["primary"]["$value"]
+            self.assertIn(f"--color-primary: {color};", css.stdout)
+            self.assertEqual([], list(Path(raw_cwd).iterdir()))
+
+    def test_preview_uses_temp_path_by_default_and_protects_an_explicit_destination(self):
+        with tempfile.TemporaryDirectory(prefix="preview cwd ") as raw_cwd:
+            options = ("عيادة طبية", "--design-system", "--preview", "--json")
+            result = self.run_cli(*options, cwd=raw_cwd)
+            self.assertEqual(0, result.returncode, result.stderr)
+            payload = json.loads(result.stdout)
+            temp_path = Path(payload["preview"]["preview_file"])
+            self.assertTrue(temp_path.is_relative_to(Path(tempfile.gettempdir())))
+            self.assertEqual([], list(Path(raw_cwd).iterdir()))
+            self.assertIsNone(payload["persistence"])
+            self.assertIn('<html lang="ar" dir="rtl">', temp_path.read_text(encoding="utf-8"))
+            temp_path.unlink()
+
+            target = Path(raw_cwd) / "preview.html"
+            target.write_text("Existing preview", encoding="utf-8")
+            result = self.run_cli(*options, "--output-dir", raw_cwd, cwd=raw_cwd)
+            self.assertEqual(0, result.returncode, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual("skipped_exists", payload["preview"]["status"])
+            self.assertEqual([], payload["preview"]["created_files"])
+            self.assertEqual([target], list(Path(raw_cwd).iterdir()))
+            self.assertEqual("Existing preview", target.read_text(encoding="utf-8"))
+
+    def test_existing_master_blocks_new_sidecars_until_force(self):
+        with tempfile.TemporaryDirectory(prefix="existing master ") as raw_output:
+            output = Path(raw_output)
+            master = output / "design-system" / "ledger" / "MASTER.md"
+            master.parent.mkdir(parents=True)
+            original = b"# Existing approved decisions\n"
+            master.write_bytes(original)
+            arguments = (
+                "fintech dashboard", "--design-system", "--json", "-p", "Ledger",
+                "--persist", "--tokens", "css", "--preview", "--output-dir", raw_output,
+            )
+
+            result = self.run_cli(*arguments, cwd=self.scratch_root)
+            self.assertEqual(0, result.returncode, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual("skipped_exists", payload["persistence"]["status"])
+            self.assertEqual("skipped_exists", payload["preview"]["status"])
+            self.assertEqual([], payload["persistence"]["created_files"])
+            self.assertEqual([], payload["preview"]["created_files"])
+            self.assertEqual(original, master.read_bytes())
+            for name in ("tokens.json", "tokens.css", "preview.html"):
+                self.assertFalse((master.parent / name).exists())
+
+            result = self.run_cli(*arguments, "--force", cwd=self.scratch_root)
+            self.assertEqual(0, result.returncode, result.stderr)
+            payload = json.loads(result.stdout)
+            tokens = json.loads((master.parent / "tokens.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["tokens"], tokens)
+            color = tokens["color"]["primary"]["$value"]
+            self.assertEqual(payload["design_system"]["colors"]["primary"], color)
+            for name in ("MASTER.md", "tokens.css", "preview.html"):
+                self.assertIn(color, (master.parent / name).read_text(encoding="utf-8"))
+
+    def test_existing_sidecar_blocks_creation_of_an_inconsistent_master(self):
+        for name in ("tokens.json", "tokens.css", "preview.html"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory(prefix="existing sidecar ") as raw_output:
+                folder = Path(raw_output) / "design-system" / "ledger"
+                folder.mkdir(parents=True)
+                existing = folder / name
+                existing.write_bytes(b"Do not replace this artifact")
+                result = self.run_cli(
+                    "fintech dashboard", "--design-system", "--json", "-p", "Ledger",
+                    "--persist", "--tokens", "css", "--preview", "--output-dir", raw_output,
+                    cwd=self.scratch_root,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                payload = json.loads(result.stdout)
+                self.assertEqual("skipped_exists", payload["persistence"]["status"])
+                self.assertEqual("skipped_exists", payload["preview"]["status"])
+                self.assertEqual([], payload["persistence"]["created_files"])
+                self.assertEqual([], payload["preview"]["created_files"])
+                self.assertEqual([existing], list(folder.iterdir()))
+                self.assertEqual(b"Do not replace this artifact", existing.read_bytes())
 
     def test_persistence_creates_requested_files_and_preserves_existing_master(self):
         with tempfile.TemporaryDirectory(prefix="external output ") as raw_output:
@@ -97,6 +194,24 @@ class UiUxProMaxCliTests(unittest.TestCase):
             )
             self.assertEqual(0, skipped.returncode, skipped.stderr)
             self.assertEqual("skipped_exists", json.loads(skipped.stdout)["persistence"]["status"])
+            self.assertEqual(original, master.read_text(encoding="utf-8"))
+
+            page_args = (
+                "therapy clinic appointment booking", "--design-system", "--json",
+                "--project-name", "Therapy Clinic", "--persist", "--output-dir", str(output),
+                "--page", "dashboard",
+            )
+            first_page = self.run_cli(*page_args, cwd=self.scratch_root)
+            self.assertEqual(0, first_page.returncode, first_page.stderr)
+            page = master.parent / "pages" / "dashboard.md"
+            original_page = page.read_bytes()
+            repeated_page = self.run_cli(*page_args, cwd=self.scratch_root)
+            self.assertEqual(0, repeated_page.returncode, repeated_page.stderr)
+            persistence = json.loads(repeated_page.stdout)["persistence"]
+            self.assertEqual("skipped_exists", persistence["status"])
+            self.assertEqual(f"{page} already exists and was not modified.", persistence["message"])
+            self.assertEqual([], persistence["created_files"])
+            self.assertEqual(original_page, page.read_bytes())
             self.assertEqual(original, master.read_text(encoding="utf-8"))
 
         with tempfile.TemporaryDirectory(prefix="authorized output ") as raw_output:

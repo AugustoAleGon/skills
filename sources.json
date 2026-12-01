@@ -185,7 +185,7 @@
     },
     "ui-ux-pro-max": {
       "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "revision": "4f2dbb67e64969a9a30ab00742f2d55d66ddec2b",
+      "revision": "8dcc92c1970fa40d204dcdcce42bda9862371501",
       "paths": [
         ".claude/skills/ui-ux-pro-max",
         "LICENSE"
