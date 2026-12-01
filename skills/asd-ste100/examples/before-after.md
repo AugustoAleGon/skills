@@ -1,6 +1,6 @@
 # Before / After Examples
 
-## Part 1 — Official STE Examples
+## Part 1 — Rule illustrations
 
 These illustrate real ASD-STE100 rules, drawn from public secondary sources (see [writing rules](../references/writing-rules.md)). They are paraphrased illustrations of the rule, not quotes from the standard itself.
 

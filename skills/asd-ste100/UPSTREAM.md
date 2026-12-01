@@ -1,7 +1,7 @@
 # ASD-STE100 provenance
 
 - Source: https://github.com/danyuchn/asd-ste100-skill
-- Pinned commit: `d5caf54905eac776e9bb3a247be84153701ff4f8`
+- Pinned commit: `b390edb3521d5bc53f9cba0d4f2abfd7311464c7`
 - Imported/adapted paths: `SKILL.md`, `examples/`, `references/`,
   `scripts/`, and `LICENSE`.
 - License: MIT. Copyright (c) 2026 Dustin Yuchen Teng. See [LICENSE](LICENSE).
@@ -12,7 +12,7 @@ This is a modified standalone import in AugustoAleGon/skills.
 ## Local modifications
 
 - Kept the upstream name `asd-ste100`; narrowed discovery to requested technical
-  rewriting. Moved upstream version `0.4.0` into portable metadata.
+  rewriting. Recorded upstream version `0.4.1` as `metadata.upstream-version`.
 - Made resource links relative and clickable, and made linter invocation resolve
   from the installed skill directory instead of the consumer's working directory.
 - Documented Python 3.10+, standard-library-only execution, heuristic findings,
@@ -26,6 +26,10 @@ This is a modified standalone import in AugustoAleGon/skills.
 - Retained the local Example D instead of the upstream replacement: both reject
   invented facts, while the local version also separates preserving source claims
   from endorsing them or performing factual editing.
+- Kept the local one-meaning-per-word illustration: use the same verb for the
+  same action, but do not equate inspecting something with confirming receipt.
+  Adopted the upstream "Rule illustrations" label without claiming examples are
+  official wording or dictionary-approved.
 - Corrected upstream multiline code-span lookahead so headings, list items, and
   fenced blocks cannot hide later prose findings. Added collection-level public
   CLI regression tests for these boundaries and the accepted linter changes.
@@ -43,6 +47,14 @@ This is a modified standalone import in AugustoAleGon/skills.
 
 ## Update history
 
+- Updated from `d5caf54905eac776e9bb3a247be84153701ff4f8` to
+  `b390edb3521d5bc53f9cba0d4f2abfd7311464c7`. Accepted the Markdown fixes for
+  wrapped prose, lists and fences, code spans near tables, and autolinks. Also
+  accepted filename exclusion from synonym rotation and clean CLI errors for
+  invalid UTF-8 files. Preserved the quoted-metadata guard, added public CLI
+  regressions, and clarified that STE-flavored rewriting does not disable lint
+  rules unless the caller passes `--disable synonym-rotation` for that check.
+  References, the edge-case fixture, and the MIT license remain unchanged.
 - Updated from `d48bfca52a2424b7f17c0de1d718e0c3b9d8f223` to
   `d5caf54905eac776e9bb3a247be84153701ff4f8`. Accepted emphasis-aware sentence
   boundaries, GitHub autolink handling, inline HTML and list/fence parsing fixes,

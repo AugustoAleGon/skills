@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -133,6 +134,85 @@ class SteLintTests(unittest.TestCase):
             [(v["line"], v["rule"]) for v in report["violations"]],
             [(3, "dangling-conjunction")],
         )
+
+    def test_wrapped_phrase_starts_at_its_original_location(self):
+        text = "> We spin\nup the server.\n\nThe job may have\nrun twice.\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"], v["match"]) for v in report["violations"]],
+            [(1, 6, "phrasal-verb", "spin up")],
+        )
+
+    def test_lazy_quote_continues_the_sentence(self):
+        text = "> " + " ".join(["word"] * 13) + "\n" + " ".join(["word"] * 13) + ".\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["rule"], v["match"]) for v in report["violations"]],
+            [(1, "long-sentence", "26 words")],
+        )
+
+    def test_list_fence_masks_code_but_ends_with_the_item(self):
+        code, report = self.run_linter("- ```python\n  a; b\n- next; item\n")
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(3, 7, "semicolon")],
+        )
+
+    def test_nested_list_can_return_to_parent_prose(self):
+        text = "- Parent\n    - Child\n\n    Back in the parent.\n\n    Another; paragraph.\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(6, 12, "semicolon")],
+        )
+
+    def test_autolinks_mask_findings_in_prose_and_in_description(self):
+        text = (
+            "---\ndescription: See www.x.io/a;b for it.\n---\n"
+            "Mail <robust@x.io> or see https://x.io/robust/a;b; then stop.\n"
+        )
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(4, 50, "semicolon")],
+        )
+
+    def test_backtick_in_table_does_not_close_prose_code_span(self):
+        text = "Press the ` key; it opens.\n| a | b ` c |\n|---|---|\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(1, 16, "semicolon")],
+        )
+
+    def test_synonym_check_excludes_bare_file_names(self):
+        code, report = self.run_linter("Check the figure. Then run Verify.PY now.\n")
+        self.assertEqual((code, report["count"], report["violations"]), (0, 0, []))
+        text = "Check the figure. Then verify the exported file.\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"]), (1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"], v["match"]) for v in report["violations"]],
+            [(1, 24, "synonym-rotation", "verify")],
+        )
+
+    def test_invalid_utf8_file_is_a_cli_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.md"
+            path.write_bytes(b"Text \xff here.\n")
+            result = subprocess.run(
+                [sys.executable, str(LINTER), str(path)],
+                text=True, capture_output=True, check=False,
+            )
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertIn(f"ste-lint.py: error: cannot read {path}:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":
