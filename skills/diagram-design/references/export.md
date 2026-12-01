@@ -1,31 +1,24 @@
-# Export to PNG / SVG
+# Export to PNG / SVG / PDF
 
-Convert a generated diagram HTML file into a portable `.svg` and/or `.png` next to it. **Manual only — never run unprompted.**
+Export a generated diagram only when requested. The temporary preview in
+SKILL.md §10 is a visual check, not an exported deliverable.
 
 ## Trigger
 
-Load this file when:
-
-- The user invokes `/diagram-design:export-diagram <html-file>` (the plugin's slash command — defined in `commands/export-diagram.md` at the repo root).
-- The user asks in natural language to export, save, rasterize, convert, or download a diagram in `.svg` or `.png` form. Typical phrasings:
-  - "export this as PNG"
-  - "save as SVG"
-  - "give me a PNG of that diagram"
-  - "rasterize it"
-  - "convert to png and svg"
-
-The standalone collection does not register this slash command. Ask for export
-in natural language; the procedure below works without the plugin wrapper.
+Load this file when the user asks to save, rasterize, convert, or download a
+diagram as SVG, PNG, or PDF. Follow the requested format; no plugin command is
+required.
 
 ## Scope
 
-Both formats are **diagram-only** — just the `<svg>` node. Editorial wrappers (header, summary cards, footer in `-full` variants) are intentionally dropped: the export deliverable is the diagram itself, suitable for Figma, slides, social cards, or blog images.
+All three formats deliver the diagram's `<svg>` by default. Use PDF
+`--full-page` only when requested to include the editorial wrapper.
 
 The SVG-only export keeps the source `<title>` and `<desc>` with the diagram. Their per-diagram and per-variant prefixed IDs keep accessible names unique when several figures share a page.
 
 Inlining several exported SVGs in one host document also requires namespaced `<defs>` IDs (markers, patterns, gradients, filters, clip paths, masks, symbols). The export procedure prefixes those IDs with the source file slug and rewrites matching `url(#…)` / `href="#…"` references, so a light figure next to its `-dark` twin does not silently share arrowheads. The accessible-name guarantee alone is not enough.
 
-If the user explicitly asks for "a screenshot of the whole page including the cards", that's a different request — fall back to a normal full-page screenshot via the user's OS or browser.
+For a full-page raster screenshot, use an approved browser screenshot workflow; the PNG helper captures only the diagram.
 
 ## SVG export procedure
 
@@ -286,30 +279,26 @@ Numeric character references in text and attributes follow HTML decoding, includ
 
 Tools that don't fetch remote fonts at import time (offline Illustrator, some Figma import paths, older SVG viewers) will substitute typography. The SVG renders correctly in any modern browser. For pixel-perfect portability, recommend the PNG export.
 
+## Browser rendering prerequisites
+
+Apply this gate before PNG, PDF, or browser previews (including the gallery).
+Open only generated or locally supplied HTML that you have inspected and trust
+to execute. Check scripts, frames, styles, and resources; a local file can
+still execute scripts or request remote content. Obtain authorization before
+allowing any external requests, including Google Fonts. If network access is
+not authorized, use [system fonts](style-guide.md#font-source) and verify the
+source using `python3 <skill-dir>/scripts/self_check.py <file> --offline`.
+If you cannot verify the input or remove its network dependencies, do not render it.
+
+For the PNG/PDF helpers or scratch PNG preview, confirm the Python interpreter
+has Playwright (`python3 -c "from playwright.sync_api import sync_playwright"`;
+try `python` on hosts without `python3`) and that the host already provides
+compatible Chromium. Do not install either automatically. Report missing
+requirements and skip the affected render.
+
 ## PNG export procedure
 
 Render **the original HTML** (not the extracted SVG) and screenshot only the `<svg>` element's bounding box. This keeps font loading reliable (already wired in the source HTML) while satisfying the "diagram only" rule. The PNG always has a **transparent background** (`omit_background=True`) so it can be placed on any slide or doc colour without a white halo. For motion-enabled HTML, append `?motion=static`, await `document.fonts.ready`, and assert the motion root has `data-frame="static"` before capture; never export at an arbitrary wall-clock delay.
-
-### Detection
-
-Before running anything, verify Playwright is installed in the Python interpreter
-you will use for the export. Try:
-
-```
-python3 -c "import playwright"
-```
-
-If that fails, try `python -c "import playwright"` (the usual command on
-Windows). Use whichever interpreter passes the import for the rasterization
-command below. If both imports fail, surface this exact instruction to the user
-and stop:
-
-> Playwright is not available. PNG export requires an approved Playwright
-> installation and a compatible browser to be provisioned by the host
-> environment; the skill never installs runtime dependencies automatically.
-> Then ask me to export again.
-
-Don't auto-install. The user asked for one feature, not a system change.
 
 ### Rasterize
 
@@ -328,6 +317,22 @@ The helper's overflow release matters for the wide presets. `min-width` equals t
 ### Output naming
 
 `example-architecture.html` → `example-architecture.png`, written next to the source. Honour explicit user-provided paths. The rasterizer encodes the absolute source path as a file URI, so literal `#` and `%` characters in filenames remain filename content.
+
+## PDF export procedure
+
+Render the original HTML with Playwright Chromium into a single-page vector `.pdf` so text stays selectable and lines stay sharp at any zoom level. Follow the [browser prerequisites](#browser-rendering-prerequisites) before invoking it.
+
+Invoke the packaged helper by its absolute path under the resolved skill directory:
+
+```
+python3 <skill-dir>/scripts/export_pdf.py <src.html> [<out.pdf>] [--page-size a4|a3|letter] [--full-page]
+```
+
+- **Default (exact viewBox bounds, diagram-only):** Requests `?motion=static`, awaits `document.fonts.ready` (with the same 15 s `networkidle` timeout and `window.stop()` stalled-webfont fallback warning as `export_png.py`), verifies `[data-motion-root]` is `data-frame="static"`, keeps screen media colors with `print_background=True` so dark skins retain their palette, isolates the first live `<svg>` at 1 CSS px per viewBox unit, and writes a zero-margin single-page vector PDF.
+- **`--page-size a4|a3|letter`:** Switches to print media and fits the diagram cleanly onto a landscape A4, A3, or US Letter sheet with 10 mm margins.
+- **`--full-page`:** Retains the editorial header, summary cards, and footer from `-full` variants while removing motion controls and decorative overlays. With `--page-size`, the whole layout is scaled down to fit the same sheet, so it still prints on one page.
+- **Refusals (exit 2):** Refuses missing input, gallery `assets/index.html`, output paths pointing to the input, missing Playwright, and source without an `<svg>` with a positive finite `viewBox`.
+- **Output path:** Defaults to `<src>.pdf`. Honor explicit user paths; do not replace an existing output without authorization.
 
 ## Sizing the export
 
@@ -359,14 +364,14 @@ If the target aspect ratio doesn't match the `viewBox` aspect ratio, say so and 
 
 - **Source is `assets/index.html`** (the gallery, multiple SVGs in one file): refuse the export and ask the user which specific diagram file they meant. Don't guess.
 - **No `<svg>` block found**: the source isn't a diagram file. Tell the user; don't write anything.
-- **Surrounding HTML matters to the user**: they want cards/header in the image. Tell them this skill exports diagrams only, and recommend a browser-based full-page screenshot (or a separate PDF print).
+- **Surrounding HTML matters to the user**: they want cards/header in the image. Use PDF `--full-page` for a PDF with the wrapper, or an approved browser workflow for a full-page screen capture.
 - **Source is missing fonts at runtime**: Playwright will substitute, the screenshot will look off. Check that the source HTML has the `<link href="...fonts.googleapis.com...">` tag in `<head>`. If absent, the file isn't from a current template — fix the source rather than working around it in export.
 
 ## What this command never does
 
 - Modifies the source HTML.
 - Adds export buttons or `<script>` tags. Static diagrams remain script-free; an already motion-enabled source may retain the scoped controller from [`animation.md`](animation.md), but export never injects another controller.
-- Auto-emits `.svg` or `.png` alongside HTML generation. Manual on every call.
+- Auto-emits `.svg`, `.png`, or `.pdf` alongside HTML generation. Manual on every call.
 - Embeds an HTML wrapper (cards, headers) into the SVG via `foreignObject`. Too fragile across renderers.
 
 The exporter preserves `@font-face` and scopes ordinary rules within block at-rules such as `@supports`, `@media`, `@layer`, and `@container` without flattening their conditions. Groups containing only keyframes or font faces are also retained, including nested groups, so references outside the group keep their definitions. Declaration-only unsupported blocks are dropped with a warning rather than aborting the export. System-font mode continues to omit custom font-face declarations. Semicolons inside parenthesized CSS functions, including unquoted data URLs, remain value text instead of ending a statement.

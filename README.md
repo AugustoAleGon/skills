@@ -53,7 +53,7 @@ does not install each skill's runtime dependencies or log into services.
 | [rust-best-practices](skills/rust-best-practices/SKILL.md) | Write idiomatic, robust Rust using five distilled style and API guides |
 | [rust-review](skills/rust-review/SKILL.md) | Review Rust code and report prioritized findings that cite the rule broken |
 | [rust-port](skills/rust-port/SKILL.md) | Port C, C++, Python, Go, or JavaScript/TypeScript code to idiomatic Rust |
-| [diagram-design](skills/diagram-design/SKILL.md) | Create branded HTML/SVG diagrams with templates, import helpers, and optional PNG export |
+| [diagram-design](skills/diagram-design/SKILL.md) | Create branded HTML/SVG diagrams with templates, import helpers, and optional PNG/PDF export |
 | [atomic-commits](skills/atomic-commits/SKILL.md) | Split changes into complete logical commits and write Conventional Commit messages |
 | [agent-context](skills/agent-context/SKILL.md) | Generate repository context with evidence-backed framework inference |
 | [handoff](skills/handoff/SKILL.md) | Save a redacted conversation handoff and copy its text to the local clipboard |
@@ -99,8 +99,8 @@ instructions, examples, and links to further guidance.
   work without `rust-best-practices`. See [provenance](skills/rust-best-practices/UPSTREAM.md).
 
 - **Diagram Design:** Standalone skill, not the upstream plugin. Python 3.10+
-  runs local import, SVG export, and validation helpers. PNG export additionally
-  needs Playwright and Chromium, provisioned separately. Browser rendering executes
+  runs local import, SVG export, and validation helpers. PNG/PDF export and
+  scratch previews also need Playwright and Chromium, provisioned separately. Browser rendering executes
   HTML and may fetch webfonts; inspect inputs and authorize network access first.
   System-font output supports offline use. Plugin slash commands and repository-only
   checks are not installed. See [provenance and limits](skills/diagram-design/UPSTREAM.md).
