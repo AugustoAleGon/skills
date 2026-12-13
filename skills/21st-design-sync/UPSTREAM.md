@@ -1,7 +1,7 @@
 # 21st-design-sync provenance
 
 - Source: https://github.com/21st-dev/skill
-- Pinned commit: `15c7436c41dc88c54094f1be93ce53bda456b114`
+- Pinned commit: `b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83`
 - Imported/adapted paths: `skills/21st-design-sync/` and root `LICENSE`.
 - License: Apache-2.0. Copyright 2026 21st.dev. See [LICENSE](LICENSE).
 - Upstream has no separate NOTICE file at this revision.
@@ -10,6 +10,10 @@ This is a modified standalone skill in AugustoAleGon/skills, not the official
 21st skill pack. Changes are recorded here as the modification notice.
 
 ## Local modifications
+
+- Omitted the MCP publishing fallback and host-specific default publish prompt.
+  Keep local preparation independent of accounts and require explicit authorization
+  for supported remote operations.
 
 - Made preparation independent of credentials and sibling skills. Removed external dark-mode skill dependencies, added palette/contrast verification and variable resolution, respected existing public-publishing authorization, and documented duplicate-safe updates.
 - Added an active-agent/current-model rule independent of account AI access;

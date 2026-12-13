@@ -1,13 +1,13 @@
 # rust-review provenance
 
 - Source: https://github.com/morganlinton/BeautifulRust
-- Pinned commit: `b9718436d77ee7bcf17cdcb6aa27628feb95d97a`.
+- Pinned commit: `355776404b0a115df476401f86e3cbe2bc9cd15d`.
 - Imported paths: `skills/rust-review/SKILL.md` and repository-root `LICENSE`.
 - License: MIT, copyright (c) 2026 Morgan Linton. See [LICENSE](LICENSE).
 
 ## Local adaptations
 
-- Preserved `SKILL.md` unchanged.
+- Adapted the documented-intent rule to distinguish design trade-offs from proven defects.
 - Omitted `evals/`, the `lints/` configuration, MCP server, plugin registrations, scripts, and website tooling. The entry point suggests the upstream lints config by URL; the files are not bundled.
 - The entry point refers to the `rust-best-practices` rules. That skill is optional and installs separately; this skill works without it.
 - No hooks, installers, or host configuration are imported. No named agent or model is required.

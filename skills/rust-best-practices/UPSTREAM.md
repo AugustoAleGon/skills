@@ -1,7 +1,7 @@
 # rust-best-practices provenance
 
 - Source: https://github.com/morganlinton/BeautifulRust
-- Pinned commit: `b9718436d77ee7bcf17cdcb6aa27628feb95d97a`.
+- Pinned commit: `355776404b0a115df476401f86e3cbe2bc9cd15d`.
 - Imported paths: `skills/rust-best-practices/` (entry point and six reference digests) and repository-root `LICENSE`.
 - License: MIT, copyright (c) 2026 Morgan Linton. See [LICENSE](LICENSE).
 

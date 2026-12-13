@@ -1,7 +1,7 @@
 # Handoff provenance
 
 - Source: https://github.com/mattpocock/skills
-- Pinned commit: `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d`
+- Pinned commit: `7dd7987c1ed67ba8703b93955830fc755546ec21`
 - Imported paths: `skills/productivity/handoff/` and repository-root `LICENSE`.
 - License: MIT. Copyright (c) 2026 Matt Pocock. See [LICENSE](LICENSE).
 

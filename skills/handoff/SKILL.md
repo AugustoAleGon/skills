@@ -9,6 +9,9 @@ Write a handoff document summarising the current conversation so a fresh agent
 can continue the work. If the user passed arguments, tailor the document to that
 next-session focus.
 
+Start with the date, time, and time zone. Tell the next agent to recheck
+mutable state such as branches, pull requests, and issues before acting.
+
 Include a "suggested skills" section naming available skills the next agent
 should invoke through its host's supported mechanism.
 

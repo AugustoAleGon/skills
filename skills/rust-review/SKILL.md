@@ -164,9 +164,10 @@ Rules for each finding:
 - **Show the fix as code**, kept to the lines that change. Don't rewrite whole functions.
 - **Group repeats.** One finding for "eight `unwrap()` calls on parse results", listing
   the lines, rather than eight findings.
-- **Respect intent.** If something looks deliberate, such as a documented quirk or a
-  comment explaining it, mention it under Consider with the trade-off. Don't mark it
-  Must fix.
+- **Respect intent.** A doc comment or README can explain a deliberate trade-off.
+  Put suggestions to change that trade-off under Consider, not Must fix. If the
+  implementation violates its contract or causes a demonstrable bug, report the
+  defect with evidence even when the mechanism is documented.
 - **Keep it proportionate.** For a short file, five to ten findings is plenty. Don't pad
   the list, and don't hide a real bug among style nits.
 - **"What's already good" is required.** It tells the author what to keep and makes the

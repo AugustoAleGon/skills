@@ -95,7 +95,7 @@
     },
     "21st-design-sync": {
       "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
+      "revision": "b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83",
       "paths": [
         "skills/21st-design-sync",
         "LICENSE"
@@ -106,7 +106,7 @@
     },
     "21st-registry": {
       "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
+      "revision": "b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83",
       "paths": [
         "skills/21st-registry",
         "LICENSE"
@@ -131,7 +131,7 @@
     },
     "vercel-react-best-practices": {
       "repository": "https://github.com/vercel-labs/agent-skills",
-      "revision": "063bee94c3f4df8453406c830b0a7df0f2860278",
+      "revision": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "paths": [
         "skills/react-best-practices"
       ],
@@ -141,7 +141,7 @@
     },
     "vercel-react-native-skills": {
       "repository": "https://github.com/vercel-labs/agent-skills",
-      "revision": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "revision": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "paths": [
         "skills/react-native-skills",
         "README.md"
@@ -152,7 +152,7 @@
     },
     "vercel-composition-patterns": {
       "repository": "https://github.com/vercel-labs/agent-skills",
-      "revision": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "revision": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "paths": [
         "skills/composition-patterns",
         "README.md"
@@ -196,7 +196,7 @@
     },
     "handoff": {
       "repository": "https://github.com/mattpocock/skills",
-      "revision": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "revision": "7dd7987c1ed67ba8703b93955830fc755546ec21",
       "paths": [
         "skills/productivity/handoff",
         "LICENSE"
@@ -231,7 +231,7 @@
     },
     "ponytail-review": {
       "repository": "https://github.com/DietrichGebert/ponytail",
-      "revision": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846",
+      "revision": "5cc61361772831d090f2f4c37129580d3be692ff",
       "paths": [
         "skills/ponytail-review/SKILL.md",
         "LICENSE"
@@ -276,7 +276,7 @@
     },
     "ponytail-help": {
       "repository": "https://github.com/DietrichGebert/ponytail",
-      "revision": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846",
+      "revision": "5cc61361772831d090f2f4c37129580d3be692ff",
       "paths": [
         "skills/ponytail-help/SKILL.md",
         "LICENSE"
@@ -299,7 +299,7 @@
     },
     "rust-best-practices": {
       "repository": "https://github.com/morganlinton/BeautifulRust",
-      "revision": "b9718436d77ee7bcf17cdcb6aa27628feb95d97a",
+      "revision": "355776404b0a115df476401f86e3cbe2bc9cd15d",
       "paths": [
         "skills/rust-best-practices",
         "LICENSE"
@@ -321,7 +321,7 @@
     },
     "rust-review": {
       "repository": "https://github.com/morganlinton/BeautifulRust",
-      "revision": "b9718436d77ee7bcf17cdcb6aa27628feb95d97a",
+      "revision": "355776404b0a115df476401f86e3cbe2bc9cd15d",
       "paths": [
         "skills/rust-review",
         "LICENSE"

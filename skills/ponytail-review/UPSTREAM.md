@@ -1,7 +1,7 @@
 # ponytail-review provenance
 
 - Source: https://github.com/DietrichGebert/ponytail
-- Pinned commit: `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846`.
+- Pinned commit: `5cc61361772831d090f2f4c37129580d3be692ff`.
 - Imported paths: `skills/ponytail-review/SKILL.md`, `LICENSE`.
 - License: MIT. Copyright (c) 2026 DietrichGebert. See [LICENSE](LICENSE).
 

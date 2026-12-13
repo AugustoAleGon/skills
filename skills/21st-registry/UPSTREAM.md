@@ -1,7 +1,7 @@
 # 21st-registry provenance
 
 - Source: https://github.com/21st-dev/skill
-- Pinned commit: `15c7436c41dc88c54094f1be93ce53bda456b114`
+- Pinned commit: `b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83`
 - Imported/adapted paths: `skills/21st-registry/` and root `LICENSE`.
 - License: Apache-2.0. Copyright 2026 21st.dev. See [LICENSE](LICENSE).
 - Upstream has no separate NOTICE file at this revision.
@@ -10,6 +10,12 @@ This is a modified standalone skill in AugustoAleGon/skills, not the official
 21st skill pack. Changes are recorded here as the modification notice.
 
 ## Local modifications
+
+- Omitted the MCP publishing fallback and host-specific default publish prompt.
+  Keep local preparation independent of accounts and require explicit authorization
+  for supported remote operations. Retained the reviewed CLI 1.17.1 search workflow
+  and standalone catalog guidance rather than assuming the new `find` syntax
+  or a separate `21st` skill. Component publishing remains excluded.
 
 - Split long procedures into references/components.md and references/management.md. Kept local component/demo preparation, controls, semantic token guidance, inventory, theme/template publishing, metadata/catalog/profile/team management. Excluded remote component publishing, Studio checkout, and Studio rendering because additional model use in automatic media could not be ruled out from the reviewed client/docs. Removed host setup and hosted-generation dependencies; preserved mutation scope and stable identifiers.
 - Added an active-agent/current-model rule independent of account AI access;

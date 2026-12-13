@@ -1,7 +1,7 @@
 # Vercel React best practices provenance
 
 - Source: https://github.com/vercel-labs/agent-skills
-- Pinned commit: `063bee94c3f4df8453406c830b0a7df0f2860278` (resolved from `main`).
+- Pinned commit: `18e8440f8e9eebe072fe1617bf19af957e942a97` (resolved from `main`).
 - Imported/adapted path: `skills/react-best-practices/`.
 - License: MIT, declared in upstream `SKILL.md` frontmatter.
 - Upstream author: `vercel`; organization: Vercel Engineering.
@@ -17,9 +17,9 @@ This is a modified standalone import in AugustoAleGon/skills.
   directory. Kept the 70 rule files and two rule-authoring resources. Moved
   `metadata.json` to `references/upstream-metadata.json` because the Skills CLI
   excludes files named `metadata.json` during installation.
-- Relocated the compiled `AGENTS.md` to
-  [references/full-guide.md](references/full-guide.md), so a reference document
-  does not become directory-scoped host instructions. Adjusted relative rule
+- Relocated the compiled `REFERENCE.md` to
+  [references/full-guide.md](references/full-guide.md), keeping the installed path
+  stable after the upstream rename. Adjusted relative rule
   links for the new location and linked it from `SKILL.md`.
 - Added project-version, measurement, dependency, and behavior-preservation
   guidance to the entry point. Rule examples are context-dependent guidance,
