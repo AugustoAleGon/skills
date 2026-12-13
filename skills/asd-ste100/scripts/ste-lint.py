@@ -2078,18 +2078,20 @@ def lint(text, filename="<stdin>"):
         it. At a smaller quote depth the quote of the list ended too. At a deeper quote
         depth the indent before that quote counts.
         """
-        nonlocal list_indent
+        nonlocal list_indent, list_depth
         if not list_indent:
             return
         if line_depth < list_depth:
             leave_quoted_items(line_depth, _indent_width(_strip_quotes(line.expandtabs(4))[1]))
             return
-        lead = _indent_width(_strip_quotes(line.expandtabs(4), list_depth)[1])
-        while list_stack and lead < list_indent:
+        expanded = line.expandtabs(4)
+        # A parent outside the child's quote measures indent before that quote.
+        while _indent_width(_strip_quotes(expanded, list_depth)[1]) < list_indent:
+            if not list_stack:
+                list_indent = 0
+                break
+            list_depth = list_stack.depths[-1]
             list_indent = list_stack.pop()
-        if lead < list_indent:
-            list_indent = 0
-            list_stack.clear()
 
     def closes_later(run):
         """True when a run of length RUN closes a span on a later line of this paragraph."""

@@ -170,6 +170,11 @@ class SteLintTests(unittest.TestCase):
             [(6, 12, "semicolon")],
         )
 
+    def test_fence_left_of_quoted_child_uses_parent_quote_depth(self):
+        text = "- outer\n  > -    inner\n  >   ```\n  > code; x\n  >   ```\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"], report["violations"]), (0, 0, []))
+
     def test_list_prose_resumes_after_quoted_fence(self):
         cases = (
             ("- a\n  > - ```\n  >   code\n\n    more; y\n", [(5, 9)]),

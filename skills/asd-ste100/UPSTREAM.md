@@ -54,6 +54,8 @@ This is a modified standalone import in AugustoAleGon/skills.
   that check finding positions and exit statuses. Adapted the quoted fence
   fix to copy the list stack with its quote depths: upstream's list slice
   discarded that metadata and could crash when the outer list resumed.
+  When a fence ends a quoted child item, restore the parent's quote depth
+  before measuring indentation so that code inside the fence stays masked.
   No other imported files changed.
 - Updated from `d5caf54905eac776e9bb3a247be84153701ff4f8` to
   `b390edb3521d5bc53f9cba0d4f2abfd7311464c7`. Accepted the Markdown fixes for
