@@ -1,7 +1,8 @@
 # Diagram Design provenance
 
 - Source: https://github.com/cathrynlavery/diagram-design
-- Pinned commit: `795eec47fd376e5dda0b9e056a49520060cd2f13`.
+- Pinned commit: `d6783b4a0ea703f0b8f67df3c0295b6bd0fc49a8`.
+- Previous pin: `795eec47fd376e5dda0b9e056a49520060cd2f13`.
 - Imported paths: `skills/diagram-design/`, repository-root `LICENSE`, and
   `THIRD_PARTY_LICENSES.md`.
 - License: MIT, copyright (c) 2025 Cathryn Lavery. See [LICENSE](LICENSE).
@@ -11,35 +12,48 @@
 
 ## Local adaptations
 
-- Preserved the complete standalone bundle: references, templates, examples,
-  fixtures, and all nine Python helpers. This revision adds the Git graph and
-  Schedule network types, their gallery examples, Mermaid quadrant extraction,
-  and optional vector PDF export.
+- Added Packet structure and Procedure chart types and gallery examples,
+  Problem-investigation decomposition and its packaged checker, interactive
+  topology with a single pinned controller, and the Blueprint, Mono-print, and
+  Graphite profile presets. Ten standalone Python helpers are bundled.
+- Added Mermaid Git graph, class diagram, and Sankey extraction, including their
+  distinct IR fields without replacing the JSON shape for existing grammars.
+  Adopted the compressed draw.io diagnostic, Excalidraw connector bounds,
+  PlantUML graph-analysis fixes, Unicode-only SVG filename support, and the
+  improved static geometry and HTML checks.
 - Added installation-root path resolution, standalone invocation, dependency,
   browser-input safety, and network/offline guidance to the entry point.
-- Qualified upstream repository-only animation, Git graph, and Schedule network
-  checkers; documented the packaged checks and manual verification instead.
+- Qualified upstream repository-only checks, including the Packet structure,
+  Procedure chart, and contrast validators. Documented the packaged checks,
+  schema, and manual verification instead.
 - Kept preview and export independent of plugin commands. Both require trusted
   input and authorization for network requests; Playwright and Chromium remain
-  optional. The PDF CLI can show help and reject invalid input without
+  optional. Kept the existing PDF implementation and its preflight; the upstream
+  change to browser-only SVG isolation was not imported without rendering
+  verification. The CLI can show help and reject invalid input without
   Playwright and refuses output that would overwrite the source HTML.
 - Rejected quadrant points missing a closing bracket. Retained legacy Markdown
   summaries for unselected Mermaid blocks instead of the upstream
   `not selected` format, without reparsing blocks already selected.
-- Omitted repository plugin registrations, commands, hooks, website, and
-  maintainer tooling. No dependency installation or host configuration occurs
-  when importing this skill.
+- Omitted repository plugin registrations, commands, hooks, website,
+  maintainer tooling, the MCP server, and GitHub issue reporting. Kept
+  standalone doctor guidance instead of adding marketplace, Pi pinning,
+  or organization-mirror setup. No dependency installation or host
+  configuration occurs when importing this skill.
 - Preserved onboarding consent, profile handling, and the installed-skill
-  diagnostic mode. Retained upstream design rules and style-guide setup choices.
+  diagnostic mode. Unattended runs may use the default only when the
+  first-run gate would ask; they disclose it and do not write settings.
 
 ## Verification and limits
 
 Collection tests cover provenance, local reference containment, real Skills CLI
-installation, representative static self-checks, bounded Mermaid quadrant
-extraction, legacy Mermaid output, and dependency-free PDF CLI preflight.
-Python syntax validation covers the bundled helpers. These checks do not establish
-browser rendering, PNG/PDF generation, profile persistence, full host workflow,
-or all import-format coverage. The upstream-only maintainer checks are not bundled.
+installation, representative static self-checks and geometry diagnostics,
+Mermaid grammars and legacy output, draw.io and Excalidraw extraction,
+PlantUML analysis, standalone SVG export, and dependency-free PDF CLI
+preflight. Python syntax validation covers the bundled helpers. These checks
+do not establish browser rendering, interactive behavior, PNG/PDF generation,
+profile persistence, full host workflow, or all import-format coverage.
+The upstream-only maintainer checks are not bundled.
 
 HTML/SVG generation is text-based. Python helpers require Python 3.10+; PNG and
 PDF export and the scratch PNG preview require Playwright and compatible Chromium.

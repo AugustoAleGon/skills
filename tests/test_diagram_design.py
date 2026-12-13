@@ -7,6 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
+from base64 import b64encode
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +17,12 @@ BUNDLE = ROOT / "skills/diagram-design"
 
 
 class DiagramDesignTests(unittest.TestCase):
+    def run_helper(self, helper, *arguments):
+        return subprocess.run(
+            [sys.executable, str(BUNDLE / "scripts" / helper), *map(str, arguments)],
+            capture_output=True, text=True, timeout=30,
+        )
+
     def run_mermaid(self, source, *arguments, name="sample.mmd"):
         with tempfile.TemporaryDirectory(prefix="diagram-design-mermaid-") as temp:
             path = Path(temp) / name
@@ -161,6 +170,7 @@ class DiagramDesignTests(unittest.TestCase):
 
     def test_flowchart_header_variants_preserve_graph_semantics(self):
         for header, direction in (("flowchart-elk LR; A-->B;", "LR"),
+                                  ("flowchart\u00a0RL; A-->B;", "RL"),
                                   ("flowchart >; A-->B;", "LR"),
                                   ("graph\nA-->B", "TB")):
             with self.subTest(header=header):
@@ -195,6 +205,151 @@ class DiagramDesignTests(unittest.TestCase):
             digest.stdout,
         )
         self.assertIn("## Diagram 1 — sequenceDiagram", digest.stdout)
+
+    def test_mermaid_sankey_preserves_quantity_and_stage(self):
+        result = self.run_mermaid("sankey-beta\nSource,Process,1.20\nProcess,Output,1.20\n", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        diagram = json.loads(result.stdout)["diagrams"][0]
+        self.assertEqual(diagram["kind"], "sankey")
+        self.assertEqual([item["value_text"] for item in diagram["flows"]], ["1.20", "1.20"])
+        self.assertEqual([node["stage"] for node in diagram["nodes"]], [0, 1, 2])
+
+    def test_mermaid_class_preserves_relationship_kind(self):
+        result = self.run_mermaid(
+            'classDiagram\nclass Store\nclass Item\nStore "1" *-- "*" Item : contains\n',
+            "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        diagram = json.loads(result.stdout)["diagrams"][0]
+        self.assertEqual(diagram["kind"], "classDiagram")
+        edge = diagram["edges"][0]
+        self.assertEqual((edge["source"], edge["target"]), ("Store", "Item"))
+        self.assertEqual((edge["kind"], edge["source_cardinality"], edge["target_cardinality"]),
+                         ("composition", "1", "*"))
+
+    def test_mermaid_git_graph_preserves_merge_parents(self):
+        result = self.run_mermaid(
+            'gitGraph LR:\ncommit id: "start"\nbranch topic\ncheckout topic\n'
+            'commit id: "work"\ncheckout main\ncommit id: "main work"\n'
+            'merge topic id: "join" tag: "v1"\n',
+            "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        diagram = json.loads(result.stdout)["diagrams"][0]
+        self.assertEqual(diagram["kind"], "gitGraph")
+        self.assertEqual(diagram["direction"], "LR")
+        self.assertEqual([item["id"] for item in diagram["commits"]],
+                         ["start", "work", "main work", "join"])
+        self.assertEqual(diagram["commits"][-1]["parents"], ["main work", "work"])
+
+    def test_drawio_reports_malformed_compressed_page(self):
+        with tempfile.TemporaryDirectory(prefix="diagram-design-drawio-") as temp:
+            path = Path(temp) / "sample.drawio"
+            def compressed_page(xml):
+                compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+                payload = compressor.compress(quote(xml).encode()) + compressor.flush()
+                return f"<mxfile><diagram>{b64encode(payload).decode()}</diagram></mxfile>"
+
+            path.write_text(compressed_page("<mxGraphModel><root /></mxGraphModel>"))
+            result = self.run_helper("drawio_extract.py", path, "--json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(json.loads(result.stdout)["pages"][0]["nodes"], [])
+            source = compressed_page("<mxGraphModel><root />")
+            path.write_text(source)
+            result = self.run_helper("drawio_extract.py", path, "--json")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertTrue(result.stderr.startswith("drawio_extract: page 0: malformed XML"))
+            self.assertEqual(path.read_text(), source)
+
+    def test_excalidraw_connector_extends_scene_width(self):
+        with tempfile.TemporaryDirectory(prefix="diagram-design-excalidraw-") as temp:
+            path = Path(temp) / "sample.excalidraw"
+            source = json.dumps({"type": "excalidraw", "elements": [
+                {"type": "line", "id": "line", "x": 0, "y": 0, "points": [[0, 0], [120, 0]]},
+            ]})
+            path.write_text(source)
+            result = self.run_helper("excalidraw_extract.py", path)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertIn("source canvas: 120×0 px", result.stdout)
+            self.assertEqual(path.read_text(), source)
+
+    def test_plantuml_undirected_tree_has_no_cycle(self):
+        with tempfile.TemporaryDirectory(prefix="diagram-design-plantuml-") as temp:
+            path = Path(temp) / "sample.puml"
+            for closing_edge in ("", "A -- C\n"):
+                with self.subTest(closing_edge=closing_edge):
+                    source = f"@startuml\nclass A\nclass B\nclass C\nA -- B\nB -- C\n{closing_edge}@enduml\n"
+                    path.write_text(source)
+                    result = self.run_helper("plantuml_extract.py", path, "--json")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stderr, "")
+                    diagram = json.loads(result.stdout)["diagrams"][0]
+                    self.assertEqual(diagram["analysis"]["has_cycle"], bool(closing_edge))
+                    middle = next(node for node in diagram["nodes"] if node["id"] == "B")
+                    self.assertEqual((middle["in_degree"], middle["out_degree"]), (2, 2))
+                    self.assertEqual(path.read_text(), source)
+
+    def test_svg_export_handles_unicode_only_source_name(self):
+        with tempfile.TemporaryDirectory(prefix="diagram-design-svg-") as temp:
+            source = Path(temp) / "測試.html"
+            output = Path(temp) / "output.svg"
+            content = (BUNDLE / "assets" / "example-architecture.html").read_text()
+            source.write_text(content)
+            result = self.run_helper("export_svg.py", source, output, "--system-fonts")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(result.stdout, f"{output}\n")
+            self.assertIn('id="u-e6b8ace8a9a6-', output.read_text())
+            self.assertEqual(source.read_text(), content)
+
+    def test_exploration_controller_is_pinned_and_offline_check_still_applies(self):
+        template = BUNDLE / "assets" / "template-explore.html"
+        result = self.run_helper("self_check.py", template)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.run_helper("self_check.py", template, "--offline")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("offline: file loads Google Fonts", result.stdout + result.stderr)
+
+        with tempfile.TemporaryDirectory(prefix="diagram-design-exploration-") as temp:
+            path = Path(temp) / "sample.html"
+            path.write_text(template.read_text().replace("function reset()", "function resetView()"))
+            result = self.run_helper("self_check.py", path)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("must exactly match the controller in template-explore.html",
+                          result.stdout + result.stderr)
+
+    def test_geometry_names_overlapping_boxes_and_the_required_movement(self):
+        with tempfile.TemporaryDirectory(prefix="diagram-design-geometry-") as temp:
+            path = Path(temp) / "sample.html"
+            def drawing(second_x):
+                return ('<svg><rect x="0" y="0" width="96" height="64" stroke="#111" rx="4"/>'
+                        '<text x="24" y="20">Gateway</text>'
+                        f'<rect x="{second_x}" y="0" width="96" height="64" stroke="#111" rx="4"/>'
+                        f'<text x="{second_x + 24}" y="20">Cache</text></svg>')
+
+            path.write_text(drawing(128))
+            result = self.run_helper("verify_geometry.py", path)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout, "Summary: 1 file(s) checked, 0 finding(s).\n")
+            path.write_text(drawing(84))
+            result = self.run_helper("verify_geometry.py", path)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(result.stderr, "")
+            self.assertIn("'Gateway' (line 1) and 'Cache' overlap by 12x64px", result.stdout)
+            self.assertIn("move 'Cache' right", result.stdout)
+
+    def test_problem_investigation_example_passes_packaged_checker(self):
+        example = BUNDLE / "assets" / "example-problem-investigation.html"
+        result = self.run_helper("verify_problem_investigation.py", example)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(result.stdout, f"OK {example}\n")
 
     def test_pdf_cli_preflight_runs_without_playwright(self):
         script = BUNDLE / "scripts/export_pdf.py"
