@@ -1,11 +1,13 @@
 """Public CLI checks for the portable UI/UX Pro Max skill bundle."""
 
+import csv
 import json
-import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -81,11 +83,128 @@ class UiUxProMaxCliTests(unittest.TestCase):
             self.assertIsNone(payload["persistence"])
             self.assertIn("design_system", payload)
             self.assertEqual({"design_system", "persistence"}, set(payload))
-            self.assertTrue({"lang", "direction", "color_mode"}.isdisjoint(payload["design_system"]))
+            self.assertTrue(
+                {"lang", "direction", "ui_direction", "color_mode", "dial_conflicts"}
+                .isdisjoint(payload["design_system"]),
+            )
+            self.assertEqual({"color_mode"}, set(payload["design_system"]["source_derivations"]))
             self.assertTrue(
                 {"tailwind_config", "category"}.isdisjoint(payload["design_system"]["typography"]),
             )
             self.assertEqual([], list(Path(raw_cwd).iterdir()))
+
+    def test_non_latin_queries_and_rtl_filters_find_qualified_results(self):
+        cases = (
+            ("電商網站", "product", "Product Type", "E-commerce", ()),
+            ("ECサイトのアプリ", "product", "Product Type", "E-commerce", ()),
+            ("dashboard", "style", "rtl_level", "full", ("--rtl=full",)),
+        )
+        for query, domain, field, expected, extra in cases:
+            with self.subTest(query=query):
+                result = self.run_cli(
+                    query, "--domain", domain, "--json", "-n", "1", *extra,
+                    cwd=self.scratch_root,
+                )
+                self.assertEqual((0, ""), (result.returncode, result.stderr))
+                rows = json.loads(result.stdout)["results"]
+                self.assertEqual([expected], [row[field] for row in rows])
+
+    def test_mixed_script_preview_keeps_requested_chrome_direction_and_matching_fonts(self):
+        with tempfile.TemporaryDirectory(prefix="localized preview ") as raw_output:
+            result = self.run_cli(
+                "醫療診所預約", "--design-system", "--preview", "--json",
+                "-p", "عيادة Clinic", "--ui-direction", "ltr",
+                "--output-dir", raw_output, cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (result.returncode, result.stderr))
+            payload = json.loads(result.stdout)
+            self.assertIsNone(payload["persistence"])
+            self.assertEqual("zh-Hant", payload["design_system"]["lang"])
+            self.assertEqual("ltr", payload["design_system"]["ui_direction"])
+            self.assertEqual("Noto Sans TC", payload["design_system"]["typography"]["body"])
+            preview = Path(raw_output) / "preview.html"
+            self.assertEqual([preview], list(Path(raw_output).iterdir()))
+            html = preview.read_text(encoding="utf-8")
+            self.assertIn('<html lang="zh-Hant">', html)
+            self.assertIn('<h1 dir="auto">عيادة Clinic</h1>', html)
+
+    def test_explicit_light_theme_preserves_product_and_accents(self):
+        def generate(query):
+            result = self.run_cli(
+                query, "--design-system", "--lang", "en", "--json", cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (result.returncode, result.stderr))
+            return json.loads(result.stdout)["design_system"]
+
+        default = generate("developer tool")
+        self.assertEqual("dark", default["color_mode"])
+        light = generate("developer tool in light mode without dark mode")
+        self.assertEqual("light", light["color_mode"])
+        self.assertEqual(default["category"], light["category"])
+        self.assertEqual(default["colors"]["primary"], light["colors"]["primary"])
+        self.assertNotEqual(default["colors"]["background"], light["colors"]["background"])
+        self.assertNotIn("light mode default", light["anti_patterns"].lower())
+
+    def test_dense_app_prefers_tables_and_opaque_surfaces(self):
+        for query, extra in (
+            ("logistics operations admin dashboard", ()),
+            ("inventory tracker", ("--density", "7")),
+        ):
+            with self.subTest(query=query):
+                result = self.run_cli(
+                    query, "--design-system", "--json", *extra, cwd=self.scratch_root,
+                )
+                self.assertEqual((0, ""), (result.returncode, result.stderr))
+                payload = json.loads(result.stdout)
+                self.assertIsNone(payload["persistence"])
+                design = payload["design_system"]
+                self.assertIn("App Shell", design["pattern"]["name"])
+                self.assertIn("Data Table", design["pattern"]["sections"])
+                self.assertNotIn("hero", design["pattern"]["sections"].lower())
+                self.assertNotIn("glass", design["style"]["name"].lower())
+                self.assertNotIn("backdrop blur", design["key_effects"].lower())
+
+    def test_ascii_output_aligns_wide_and_combining_characters(self):
+        result = self.run_cli(
+            "medical clinic", "--design-system", "-p", "醫療Cafe\u0301", cwd=self.scratch_root,
+        )
+        self.assertEqual((0, ""), (result.returncode, result.stderr))
+        self.assertIn("醫療Cafe\u0301", result.stdout)
+        widths = {
+            sum(
+                2 if unicodedata.east_asian_width(ch) in {"W", "F"} else 1
+                for ch in re.sub(r"\033\[[0-9;]*m", "", line)
+                if unicodedata.category(ch) not in {"Mn", "Me", "Cf", "Cc"}
+            )
+            for line in result.stdout.splitlines()
+        }
+        self.assertEqual(1, len(widths), widths)
+
+    def test_page_overrides_do_not_mistake_author_for_auth(self):
+        with tempfile.TemporaryDirectory(prefix="author page ") as raw_output:
+            result = self.run_cli(
+                "author bio", "--design-system", "--json", "-p", "Editorial",
+                "--persist", "--page", "author bio", "--output-dir", raw_output,
+                cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (result.returncode, result.stderr))
+            folder = Path(raw_output) / "design-system" / "editorial"
+            page = folder / "pages" / "author-bio.md"
+            self.assertEqual("success", json.loads(result.stdout)["persistence"]["status"])
+            self.assertTrue((folder / "MASTER.md").is_file())
+            self.assertIn("> **Page Type:** General", page.read_text(encoding="utf-8"))
+
+            existing = self.run_cli(
+                "author bio", "--design-system", "--json", "-p", "Editorial",
+                "--persist", "--page", "blog posts", "--output-dir", raw_output,
+                cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (existing.returncode, existing.stderr))
+            self.assertEqual("success", json.loads(existing.stdout)["persistence"]["status"])
+            self.assertIn(
+                "> **Page Type:** Blog / Article",
+                (folder / "pages" / "blog-posts.md").read_text(encoding="utf-8"),
+            )
 
     def test_token_export_stdout_does_not_write_without_persist(self):
         with tempfile.TemporaryDirectory(prefix="token export ") as raw_cwd:
@@ -124,6 +243,38 @@ class UiUxProMaxCliTests(unittest.TestCase):
             self.assertEqual([], payload["preview"]["created_files"])
             self.assertEqual([target], list(Path(raw_cwd).iterdir()))
             self.assertEqual("Existing preview", target.read_text(encoding="utf-8"))
+
+    def test_preview_filters_font_names_from_the_installed_catalog(self):
+        typography = self.skill_dir / "data" / "typography.csv"
+        self.addCleanup(typography.write_bytes, typography.read_bytes())
+        with typography.open(encoding="utf-8", newline="") as source:
+            reader = csv.DictReader(source)
+            rows = list(reader)
+            columns = reader.fieldnames
+        for row in rows:
+            for field in ("Heading Font", "Body Font"):
+                row[field] = "Acme <Display>; Sans-2"
+        with typography.open("w", encoding="utf-8", newline="") as destination:
+            writer = csv.DictWriter(destination, fieldnames=columns)
+            writer.writeheader()
+            writer.writerows(rows)
+
+        with tempfile.TemporaryDirectory(prefix="catalog preview ") as raw_output:
+            result = self.run_cli(
+                "therapy clinic", "--design-system", "--preview", "--json",
+                "--output-dir", raw_output, cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (result.returncode, result.stderr))
+            payload = json.loads(result.stdout)
+            expected = Path(raw_output) / "preview.html"
+            self.assertEqual(expected, Path(payload["preview"]["preview_file"]))
+            self.assertIsNone(payload["persistence"])
+            html = expected.read_text(encoding="utf-8")
+            self.assertEqual(1, html.count("</style>"))
+            style = html.split("<style>", 1)[1].split("</style>", 1)[0]
+            self.assertIn('--font-heading: "Acme Display Sans-2"', style)
+            self.assertIn('--font-body: "Acme Display Sans-2"', style)
+            self.assertNotIn("<Display>", style)
 
     def test_existing_master_blocks_new_sidecars_until_force(self):
         with tempfile.TemporaryDirectory(prefix="existing master ") as raw_output:

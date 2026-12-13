@@ -260,6 +260,14 @@ class TestPreviewCli(unittest.TestCase):
 
 
 class TestPreviewNoScriptInjectionInCss(unittest.TestCase):
+    def test_font_names_exclude_markup_and_keep_standard_punctuation(self):
+        ds = generate_design_system("fintech dashboard", "Ledger")["design_system"]
+        ds["typography"]["heading"] = "Acme <Display>; Sans-2"
+        html = format_preview_html(ds)
+        style_block = html.split("<style>", 1)[1].split("</style>", 1)[0]
+        self.assertIn('"Acme Display Sans-2"', style_block)
+        self.assertNotIn("<Display>", style_block)
+
     def test_invalid_hex_is_not_emitted_as_css_color(self):
         ds = generate_design_system("fintech dashboard", "Ledger")["design_system"]
         ds = dict(ds)

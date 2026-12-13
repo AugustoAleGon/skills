@@ -1,7 +1,7 @@
 # Upstream provenance
 
 - Repository: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>
-- Revision: `8dcc92c1970fa40d204dcdcce42bda9862371501`
+- Revision: `dc798091282c826f85948d65968ac75492e62b9d`
 - Imported paths: `.claude/skills/ui-ux-pro-max/**`, repository-root `LICENSE`
 - License: MIT; the upstream root `LICENSE` is included as `LICENSE`.
 
@@ -11,7 +11,7 @@
 - Updated `SKILL.md` to invoke `scripts/search.py` from the absolute directory containing the loaded `SKILL.md`, with a quoted placeholder that supports spaces. Removed the Claude-specific `CLAUDE_PLUGIN_ROOT` assumption; no installer, user-home path, or project working-directory assumption is required.
 - Narrowed skill discovery so this reference supplements an existing design system and component workflow (including 21st UI) rather than replacing them. Dedicated UX audits remain outside this reference; use dedicated UX-audit tooling if available.
 - Preserve normalized whitespace in `scripts/design_system.py` and normalized line endings in `data/styles.csv`.
-- Keep plain design-system JSON output compatible with the prior CLI. The new token and preview metadata appears only when requested. Require explicit authorization for project-file persistence and for overwriting with `--force`; a standalone preview normally writes to a temp file.
+- Keep plain design-system JSON output compatible with the prior CLI. Token and preview metadata appears only when requested; `ui_direction` appears only with `--ui-direction`. Keep pattern derivation and dial-conflict details internal to generation and rendered guidance. Require explicit authorization for project-file persistence and for overwriting with `--force`; a standalone preview normally writes to a temp file.
 - Unlike upstream, persist requested token and preview files only as a set with their newly written Master. An existing Master or a requested sidecar blocks writing the set unless `--force` was supplied. A run without sidecars still allows a new page override beside an existing Master.
 
 ## Upstream repository-only tests omitted
@@ -25,6 +25,16 @@ The following upstream tests or cases depend on repository-level tools absent fr
 - The Node round-trip in `scripts/tests/test_design_system_tokens.py` — depends on the repository-only `cli/assets/skills/design-system/scripts/generate-tokens.cjs`. Retain the standalone token export, persistence, and CLI checks.
 
 ## Update history
+
+### 2026-12-13 — `dc798091282c826f85948d65968ac75492e62b9d`
+
+Reviewed the upstream changes from `8dcc92c1970fa40d204dcdcce42bda9862371501` and imported:
+
+- Chinese and Japanese search aliases, Chinese script-aware preview locale and typography, independent preview chrome direction, and display-width-aware terminal output.
+- Dense/internal app-shell recommendations, explicit light-theme handling, word-boundary matching for page overrides, and RTL filtering that does not discard lower-ranked compatible results.
+- CLI option validation, preview font-name filtering, reference navigation, and two Compose documentation URL updates.
+
+Preserved the existing CLI JSON shape for invocations without new options, the nonpersistent defaults, and the Master/sidecar preflight. Adapted the font-name test to check allowed output and the page-type test to use the existing portable CLI suite. Kept the standalone `unittest` runner and did not import the relevance-evaluator fingerprint update; the repository-only evaluator is not shipped here.
 
 ### 2026-11-30 — `8dcc92c1970fa40d204dcdcce42bda9862371501`
 
