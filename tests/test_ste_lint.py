@@ -170,6 +170,68 @@ class SteLintTests(unittest.TestCase):
             [(6, 12, "semicolon")],
         )
 
+    def test_list_prose_resumes_after_quoted_fence(self):
+        cases = (
+            ("- a\n  > - ```\n  >   code\n\n    more; y\n", [(5, 9)]),
+            ("- outer\n  > - middle\n  >   > - ```\n  >   >   code\n"
+             "  >\n    more; text\n  - next; item\n", [(6, 9), (7, 9)]),
+        )
+        for text, positions in cases:
+            with self.subTest(text=text):
+                code, report = self.run_linter(text)
+                self.assertEqual((code, report["count"], report["hard_count"]),
+                                 (1, len(positions), len(positions)))
+                self.assertEqual(
+                    [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+                    [(line, col, "semicolon") for line, col in positions],
+                )
+
+    def test_top_level_blocks_end_list_before_later_fence(self):
+        for block in ("```\ncode\n```", "<div>\n</div>", "<!-- note -->"):
+            with self.subTest(block=block):
+                text = f"- a\n\n{block}\n\n  ```\nmore; x\n  ```\nOut; y.\n"
+                code, report = self.run_linter(text)
+                self.assertEqual((code, report["count"], report["hard_count"]), (1, 1, 1))
+                self.assertEqual(
+                    [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+                    [(text.count("\n"), 4, "semicolon")],
+                )
+
+    def test_top_level_fence_does_not_close_at_four_columns(self):
+        text = "  ```md\n    ```\n    x\n    ```\n  ```\n\nLater; z.\n"
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"], report["hard_count"], report["words"]),
+                         (1, 1, 1, 2))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(7, 6, "semicolon")],
+        )
+
+    def test_indented_marker_continues_the_paragraph_lazily(self):
+        code, report = self.run_linter(" 1.  Run the job\n    -     then; wait\n")
+        self.assertEqual((code, report["count"], report["hard_count"]), (1, 1, 1))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(2, 15, "semicolon")],
+        )
+
+    def test_quoted_list_item_does_not_extend_indented_code_beyond_the_quote(self):
+        code, report = self.run_linter("> -     ```\n    code; here\n\nLater; z.\n")
+        self.assertEqual((code, report["count"], report["hard_count"], report["words"]),
+                         (1, 1, 1, 2))
+        self.assertEqual(
+            [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+            [(4, 6, "semicolon")],
+        )
+
+    def test_list_item_starting_with_code_ends_the_previous_sentence(self):
+        text = ("Alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi\n"
+                "-     code here\n"
+                "  omicron pi rho sigma tau upsilon phi chi psi omega one two three end.\n")
+        code, report = self.run_linter(text)
+        self.assertEqual((code, report["count"], report["hard_count"], report["words"],
+                          report["violations"]), (0, 0, 0, 28, []))
+
     def test_autolinks_mask_findings_in_prose_and_in_description(self):
         text = (
             "---\ndescription: See www.x.io/a;b for it.\n---\n"

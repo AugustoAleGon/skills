@@ -1,7 +1,7 @@
 # ASD-STE100 provenance
 
 - Source: https://github.com/danyuchn/asd-ste100-skill
-- Pinned commit: `b390edb3521d5bc53f9cba0d4f2abfd7311464c7`
+- Pinned commit: `c5026c9e262e62bf8c500a46a195a92b2469765f`
 - Imported/adapted paths: `SKILL.md`, `examples/`, `references/`,
   `scripts/`, and `LICENSE`.
 - License: MIT. Copyright (c) 2026 Dustin Yuchen Teng. See [LICENSE](LICENSE).
@@ -47,6 +47,14 @@ This is a modified standalone import in AugustoAleGon/skills.
 
 ## Update history
 
+- Updated from `b390edb3521d5bc53f9cba0d4f2abfd7311464c7` to
+  `c5026c9e262e62bf8c500a46a195a92b2469765f`. Accepted the Markdown list,
+  block quote, HTML block, and code fence boundary fixes and expanded
+  self-tests. Preserved the quoted-metadata guard and added public CLI tests
+  that check finding positions and exit statuses. Adapted the quoted fence
+  fix to copy the list stack with its quote depths: upstream's list slice
+  discarded that metadata and could crash when the outer list resumed.
+  No other imported files changed.
 - Updated from `d5caf54905eac776e9bb3a247be84153701ff4f8` to
   `b390edb3521d5bc53f9cba0d4f2abfd7311464c7`. Accepted the Markdown fixes for
   wrapped prose, lists and fences, code spans near tables, and autolinks. Also
