@@ -1,7 +1,7 @@
 # Upstream provenance
 
 - Repository: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>
-- Revision: `dc798091282c826f85948d65968ac75492e62b9d`
+- Revision: `425e9b04ff3f37abb03b75401cb1861e521681fa`
 - Imported paths: `.claude/skills/ui-ux-pro-max/**`, repository-root `LICENSE`
 - License: MIT; the upstream root `LICENSE` is included as `LICENSE`.
 
@@ -25,6 +25,17 @@ The following upstream tests or cases depend on repository-level tools absent fr
 - The Node round-trip in `scripts/tests/test_design_system_tokens.py` — depends on the repository-only `cli/assets/skills/design-system/scripts/generate-tokens.cjs`. Retain the standalone token export, persistence, and CLI checks.
 
 ## Update history
+
+### 2026-12-15 — `425e9b04ff3f37abb03b75401cb1861e521681fa`
+
+Reviewed the upstream changes from `dc798091282c826f85948d65968ac75492e62b9d` and imported:
+
+- Preview locale normalization for underscore/whitespace language tags (such as `ar_SA` and whitespace-only values) in `design_system.py` and `preview.py`.
+- Bounded `safe_slug` length (`MAX_SLUG_LENGTH = 80`) with a deterministic SHA-1 suffix so long project and page names remain distinct and writable across filesystems.
+- Stricter CLI validation in `search.py` rejecting `--page` without `--persist` and rejecting `--output-dir` or `--force` without `--persist` or `--preview`.
+- Updated Adobe Spectrum (`spectrum.adobe.com`) provenance/validator host and Three.js manual links (`#installation`, `#color-management`), plus matching bundled unit tests.
+
+Preserved the existing local CLI JSON shape, Master/sidecar persistence safeguards, and standalone test suite. Did not import the `scripts/tests/fixtures/relevance-thresholds.json` runtime fingerprint update because the repository-only relevance evaluator is not shipped here.
 
 ### 2026-12-13 — `dc798091282c826f85948d65968ac75492e62b9d`
 

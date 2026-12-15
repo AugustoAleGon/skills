@@ -76,7 +76,7 @@ class UiUxProMaxCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="no-write project ") as raw_cwd:
             result = self.run_cli(
                 "therapy clinic appointment booking", "--design-system", "--json",
-                "--project-name", "Therapy Clinic", "--output-dir", raw_cwd, cwd=raw_cwd,
+                "--project-name", "Therapy Clinic", cwd=raw_cwd,
             )
             self.assertEqual(0, result.returncode, result.stderr)
             payload = json.loads(result.stdout)
@@ -209,8 +209,7 @@ class UiUxProMaxCliTests(unittest.TestCase):
     def test_token_export_stdout_does_not_write_without_persist(self):
         with tempfile.TemporaryDirectory(prefix="token export ") as raw_cwd:
             dtcg = self.run_cli(
-                "fintech dashboard", "--design-system", "--tokens", "dtcg",
-                "--output-dir", raw_cwd, cwd=raw_cwd,
+                "fintech dashboard", "--design-system", "--tokens", "dtcg", cwd=raw_cwd,
             )
             css = self.run_cli(
                 "fintech dashboard", "--design-system", "--tokens", "css", cwd=raw_cwd,
@@ -219,6 +218,21 @@ class UiUxProMaxCliTests(unittest.TestCase):
             self.assertEqual((0, ""), (css.returncode, css.stderr))
             color = json.loads(dtcg.stdout)["color"]["primary"]["$value"]
             self.assertIn(f"--color-primary: {color};", css.stdout)
+            self.assertEqual([], list(Path(raw_cwd).iterdir()))
+
+    def test_file_write_flags_fail_when_mode_does_not_write_files(self):
+        with tempfile.TemporaryDirectory(prefix="write flags ") as raw_cwd:
+            cases = (
+                (("--design-system", "--page", "checkout"), ("--page", "--persist")),
+                (("--design-system", "--output-dir", raw_cwd), ("--output-dir", "--persist", "--preview")),
+                (("--design-system", "--force"), ("--force", "--persist", "--preview")),
+            )
+            for flags, expected_terms in cases:
+                with self.subTest(flags=flags):
+                    result = self.run_cli("fintech dashboard", *flags, cwd=raw_cwd)
+                    self.assertEqual(2, result.returncode)
+                    for term in expected_terms:
+                        self.assertIn(term, result.stderr)
             self.assertEqual([], list(Path(raw_cwd).iterdir()))
 
     def test_preview_uses_temp_path_by_default_and_protects_an_explicit_destination(self):
