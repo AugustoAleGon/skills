@@ -282,17 +282,23 @@ class DiagramDesignTests(unittest.TestCase):
     def test_plantuml_undirected_tree_has_no_cycle(self):
         with tempfile.TemporaryDirectory(prefix="diagram-design-plantuml-") as temp:
             path = Path(temp) / "sample.puml"
-            for closing_edge in ("", "A -- C\n"):
-                with self.subTest(closing_edge=closing_edge):
-                    source = f"@startuml\nclass A\nclass B\nclass C\nA -- B\nB -- C\n{closing_edge}@enduml\n"
+            for extra_edge, expected_cycle in (
+                ("", False),
+                ("A -- B\n", False),
+                ("A -- C\n", True),
+                ("A -- A\n", True),
+            ):
+                with self.subTest(extra_edge=extra_edge):
+                    source = f"@startuml\nclass A\nclass B\nclass C\nA -- B\nB -- C\n{extra_edge}@enduml\n"
                     path.write_text(source)
                     result = self.run_helper("plantuml_extract.py", path, "--json")
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stderr, "")
                     diagram = json.loads(result.stdout)["diagrams"][0]
-                    self.assertEqual(diagram["analysis"]["has_cycle"], bool(closing_edge))
-                    middle = next(node for node in diagram["nodes"] if node["id"] == "B")
-                    self.assertEqual((middle["in_degree"], middle["out_degree"]), (2, 2))
+                    self.assertEqual(diagram["analysis"]["has_cycle"], expected_cycle)
+                    if extra_edge in ("", "A -- C\n"):
+                        middle = next(node for node in diagram["nodes"] if node["id"] == "B")
+                        self.assertEqual((middle["in_degree"], middle["out_degree"]), (2, 2))
                     self.assertEqual(path.read_text(), source)
 
     def test_svg_export_handles_unicode_only_source_name(self):
@@ -305,8 +311,23 @@ class DiagramDesignTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stderr, "")
             self.assertEqual(result.stdout, f"{output}\n")
-            self.assertIn('id="u-e6b8ace8a9a6-', output.read_text())
+            svg_text = output.read_text()
+            self.assertIn('id="u-e6b8ace8a9a6-', svg_text)
+            self.assertRegex(svg_text, r'<svg\b[^>]*\bwidth="[^"]+"[^>]*\bheight="[^"]+"')
             self.assertEqual(source.read_text(), content)
+
+            sized_source = Path(temp) / "sized.html"
+            sized_output = Path(temp) / "sized.svg"
+            sized_source.write_text(
+                '<!doctype html><html><body>'
+                '<svg viewBox="-10 20 880 904" width="440"><rect x="0" y="0" width="10" height="10"/></svg>'
+                '</body></html>'
+            )
+            sized_result = self.run_helper("export_svg.py", sized_source, sized_output, "--system-fonts")
+            self.assertEqual(sized_result.returncode, 0, sized_result.stderr)
+            sized_svg = sized_output.read_text()
+            self.assertIn('width="440"', sized_svg)
+            self.assertNotIn('height="904"', sized_svg)
 
     def test_exploration_controller_is_pinned_and_offline_check_still_applies(self):
         template = BUNDLE / "assets" / "template-explore.html"
@@ -343,6 +364,17 @@ class DiagramDesignTests(unittest.TestCase):
             self.assertEqual(result.stderr, "")
             self.assertIn("'Gateway' (line 1) and 'Cache' overlap by 12x64px", result.stdout)
             self.assertIn("move 'Cache' right", result.stdout)
+
+            path.write_text(
+                '<svg><g style="marker-end: url(#arrow)">'
+                '<line x1="10" y1="10" x2="60" y2="40"/>'
+                '<line x1="10" y1="80" x2="60" y2="110" style="marker-end: none"/>'
+                '</g></svg>'
+            )
+            result = self.run_helper("verify_geometry.py", path)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("10,10 -> 60,40", result.stdout)
+            self.assertNotIn("10,80 -> 60,110", result.stdout)
 
     def test_problem_investigation_example_passes_packaged_checker(self):
         example = BUNDLE / "assets" / "example-problem-investigation.html"

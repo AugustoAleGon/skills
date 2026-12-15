@@ -1,8 +1,8 @@
 # Diagram Design provenance
 
 - Source: https://github.com/cathrynlavery/diagram-design
-- Pinned commit: `d6783b4a0ea703f0b8f67df3c0295b6bd0fc49a8`.
-- Previous pin: `795eec47fd376e5dda0b9e056a49520060cd2f13`.
+- Pinned commit: `649625125295c9befca4151a6c06838d2f735fd4`.
+- Previous pin: `d6783b4a0ea703f0b8f67df3c0295b6bd0fc49a8`.
 - Imported paths: `skills/diagram-design/`, repository-root `LICENSE`, and
   `THIRD_PARTY_LICENSES.md`.
 - License: MIT, copyright (c) 2025 Cathryn Lavery. See [LICENSE](LICENSE).
@@ -19,8 +19,11 @@
 - Added Mermaid Git graph, class diagram, and Sankey extraction, including their
   distinct IR fields without replacing the JSON shape for existing grammars.
   Adopted the compressed draw.io diagnostic, Excalidraw connector bounds,
-  PlantUML graph-analysis fixes, Unicode-only SVG filename support, and the
-  improved static geometry and HTML checks.
+  PlantUML graph-analysis fixes (including parallel undirected associations and
+  undirected self-loops), Unicode-only SVG filename support, intrinsic `width`/
+  `height` derivation from `viewBox` on unsized standalone SVG exports, and the
+  improved static geometry and HTML checks (including inline CSS and inherited
+  connector markers).
 - Added installation-root path resolution, standalone invocation, dependency,
   browser-input safety, and network/offline guidance to the entry point.
 - Qualified upstream repository-only checks, including the Packet structure,
