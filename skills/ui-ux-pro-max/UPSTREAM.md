@@ -1,7 +1,7 @@
 # Upstream provenance
 
 - Repository: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>
-- Revision: `425e9b04ff3f37abb03b75401cb1861e521681fa`
+- Revision: `1752d28c14474ef8e2240e8732898e0fe8de7c71`
 - Imported paths: `.claude/skills/ui-ux-pro-max/**`, repository-root `LICENSE`
 - License: MIT; the upstream root `LICENSE` is included as `LICENSE`.
 
@@ -25,6 +25,17 @@ The following upstream tests or cases depend on repository-level tools absent fr
 - The Node round-trip in `scripts/tests/test_design_system_tokens.py` — depends on the repository-only `cli/assets/skills/design-system/scripts/generate-tokens.cjs`. Retain the standalone token export, persistence, and CLI checks.
 
 ## Update history
+
+### 2026-12-22 — `1752d28c14474ef8e2240e8732898e0fe8de7c71`
+
+Reviewed the upstream changes from `425e9b04ff3f37abb03b75401cb1861e521681fa` and imported:
+
+- Nuxt UI 4.13.3 stack guidance (updated applicability and security advisory plus 9 new rows covering `UToggle`, `UToggleGroup`, `useToast().promise`, `UChatPrompt` file attachments and streaming queue, `ui.eslint`, `UCommandPalette` `ignoreFilter`, built-in `aria-busy`/`aria-expanded`, and `UChatAttachment`), refreshed `catalog-summary.json` (`stackGuidelines: 1355`), and two updated SwiftUI Apple documentation links.
+- Brazilian Portuguese product/UI search aliases (accented and unaccented) in `core.py` and the `_style_identity` tie-breaking fix so equally specific styles stay ambiguous instead of picking by ID order.
+- Unicode-preserving, UTF-8 byte-bounded `safe_slug` in `design_system.py` so non-ASCII project and page names (including combining marks) produce distinct, safe slugs instead of collapsing to `"default"`.
+- Query Contract item 3 clarification in `SKILL.md` (for a component bug in a known stack, run `--domain` first, then `--stack`), plus the matching `test_core.py`, `test_web_stack_freshness.py`, `test_persist_slug.py`, and `test_portuguese_search_aliases.py` unit tests.
+
+Adapted `scripts/tests/test_query_contract_order.py` into a standalone `unittest` check against the bundled `SKILL.md` instead of probing upstream's repository-only `src/ui-ux-pro-max/templates/base/skill-content.md`. Preserved the existing local CLI JSON shape, Master/sidecar persistence safeguards, and standalone invocation paths. Did not import the `scripts/tests/fixtures/relevance-thresholds.json` runtime fingerprint update because the repository-only relevance evaluator is not shipped here.
 
 ### 2026-12-15 — `425e9b04ff3f37abb03b75401cb1861e521681fa`
 

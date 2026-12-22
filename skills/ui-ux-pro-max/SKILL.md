@@ -52,7 +52,7 @@ Choose the smallest search mode that fits the request:
 
 1. **New project/page or system-wide visual direction** → use `--design-system`.
 2. **Targeted concern or component bug** → use one explicit `--domain`.
-3. **Known implementation stack** → use `--stack`; add a separate domain search only for a distinct design concern.
+3. **Implementation question in a known stack** → use `--stack`. For a component bug in a known stack, run the `--domain` search from item 2 first, then `--stack` for implementation details.
 
 Build each query around **one dominant intent**, using **2–5 meaningful terms** and one useful constraint such as product, platform, or interaction. Verify the returned domain/category, top result identity, and fit for the user's product and platform before applying it. **Retry once** with a narrower rewrite or explicit domain/stack when output is empty or off-topic. If that retry fails, state that no verified match was found and label any general guidance as a fallback. **Do not persist unverified output.**
 
@@ -62,7 +62,7 @@ For text-layout and compact-component bugs, search the **semantic UX outcome fir
 
 For right-to-left interfaces (Arabic, Hebrew, Persian, Urdu, or an explicit `dir="rtl"` / `rtl:` request), add `--rtl` to the `style` and `product` searches and respect the returned `rtl_level`: `full` needs no directional rework, `partial` mirrors but requires per-component checks (icons, carousels, motion paths, charts), and `caveats` means the style or product encodes reading direction — say so before recommending it, and propose a mirrorable alternative when the user needs a strict RTL build. `--rtl=full` restricts the search to the safest rows; `--rtl` alone keeps every level.
 
-Search recognizes common Arabic, Chinese, and Japanese product terms (for example, `"عيادة طبية" --domain product`, `"電商網站" --domain product`, or `"ECサイト" --domain product`). For a six-digit hex value, use `"#2563EB" --domain color` to find exact palette-role matches, not visually similar colors.
+Search recognizes common Arabic, Chinese, Japanese, and Brazilian Portuguese product terms (for example, `"عيادة طبية" --domain product`, `"電商網站" --domain product`, `"ECサイト" --domain product`, or `"loja virtual" --domain product`). For a six-digit hex value, use `"#2563EB" --domain color` to find exact palette-role matches, not visually similar colors.
 
 Run domain, stack, and design-system searches separately. Design-system options such as `--density`, `--persist`, and `--format` require `--design-system`; `--max-results` and `--full` apply only to domain and stack searches.
 

@@ -97,6 +97,8 @@ class UiUxProMaxCliTests(unittest.TestCase):
         cases = (
             ("電商網站", "product", "Product Type", "E-commerce", ()),
             ("ECサイトのアプリ", "product", "Product Type", "E-commerce", ()),
+            ("loja virtual", "product", "Product Type", "E-commerce", ()),
+            ("comercio eletronico", "product", "Product Type", "E-commerce", ()),
             ("dashboard", "style", "rtl_level", "full", ("--rtl=full",)),
         )
         for query, domain, field, expected, extra in cases:
@@ -108,6 +110,32 @@ class UiUxProMaxCliTests(unittest.TestCase):
                 self.assertEqual((0, ""), (result.returncode, result.stderr))
                 rows = json.loads(result.stdout)["results"]
                 self.assertEqual([expected], [row[field] for row in rows])
+
+    def test_nuxt_ui_4_13_guidance_and_non_ascii_slug_persistence(self):
+        nuxt = self.run_cli(
+            "UToggle pressed button", "--stack", "nuxt-ui", "--json", cwd=self.scratch_root,
+        )
+        self.assertEqual((0, ""), (nuxt.returncode, nuxt.stderr))
+        rows = json.loads(nuxt.stdout)["results"]
+        self.assertTrue(rows)
+        self.assertIn("4.13.3", rows[0]["Applies To"])
+
+        with tempfile.TemporaryDirectory(prefix="unicode slug ") as raw_output:
+            first = self.run_cli(
+                "saas dashboard", "--design-system", "--json", "-p", "电商平台",
+                "--persist", "--output-dir", raw_output, cwd=self.scratch_root,
+            )
+            second = self.run_cli(
+                "fintech app", "--design-system", "--json", "-p", "銀行アプリ",
+                "--persist", "--output-dir", raw_output, cwd=self.scratch_root,
+            )
+            self.assertEqual((0, ""), (first.returncode, first.stderr))
+            self.assertEqual((0, ""), (second.returncode, second.stderr))
+            first_dir = json.loads(first.stdout)["persistence"]["design_system_dir"]
+            second_dir = json.loads(second.stdout)["persistence"]["design_system_dir"]
+            self.assertNotEqual(first_dir, second_dir)
+            self.assertTrue((Path(first_dir) / "MASTER.md").is_file())
+            self.assertTrue((Path(second_dir) / "MASTER.md").is_file())
 
     def test_mixed_script_preview_keeps_requested_chrome_direction_and_matching_fonts(self):
         with tempfile.TemporaryDirectory(prefix="localized preview ") as raw_output:
