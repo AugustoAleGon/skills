@@ -1,7 +1,7 @@
 # ASD-STE100 provenance
 
 - Source: https://github.com/danyuchn/asd-ste100-skill
-- Pinned commit: `c5026c9e262e62bf8c500a46a195a92b2469765f`
+- Pinned commit: `d0840dcf1696a499e86b80a1f49af674b53f419c`
 - Imported/adapted paths: `SKILL.md`, `examples/`, `references/`,
   `scripts/`, and `LICENSE`.
 - License: MIT. Copyright (c) 2026 Dustin Yuchen Teng. See [LICENSE](LICENSE).
@@ -47,6 +47,16 @@ This is a modified standalone import in AugustoAleGon/skills.
 
 ## Update history
 
+- Updated from `c5026c9e262e62bf8c500a46a195a92b2469765f` to
+  `d0840dcf1696a499e86b80a1f49af674b53f419c`. Accepted cached regular verb
+  inflection matching in `synonym-rotation` (dropped final `e`, consonant `y`
+  to `i`, doubled final consonant excluding `begin`/`w`/`x`/`y`) and CommonMark
+  fixes for blank list items, HTML blocks inside list items, and quotes left of
+  outer list items, along with expanded built-in self-tests. Upstream adopted
+  the prior local `list_stack.copy()` and `list_depth` restoration fixes;
+  preserved the local multiline quoted-metadata guard in front-matter
+  description discovery and added public CLI regression tests. No other
+  imported files changed.
 - Updated from `b390edb3521d5bc53f9cba0d4f2abfd7311464c7` to
   `c5026c9e262e62bf8c500a46a195a92b2469765f`. Accepted the Markdown list,
   block quote, HTML block, and code fence boundary fixes and expanded

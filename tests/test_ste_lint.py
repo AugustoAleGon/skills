@@ -269,6 +269,38 @@ class SteLintTests(unittest.TestCase):
             [(1, 24, "synonym-rotation", "verify")],
         )
 
+    def test_synonym_check_matches_regular_verb_inflections(self):
+        for text, expected_match in (
+            ("Remove the old logs. Then the script is deleting the cache.\n", "deleting"),
+            ("Check the hash. The tool verified the file.\n", "verified"),
+            ("Halt the job. Then the next job stopped.\n", "stopped"),
+        ):
+            with self.subTest(text=text):
+                code, report = self.run_linter(text)
+                self.assertEqual((code, report["count"]), (1, 1))
+                self.assertEqual(
+                    [(v["rule"], v["match"]) for v in report["violations"]],
+                    [("synonym-rotation", expected_match)],
+                )
+        code, report = self.run_linter("Start the service. Read the log from the beginning.\n")
+        self.assertEqual((code, report["count"], report["violations"]), (0, 0, []))
+
+    def test_blank_list_items_and_list_html_blocks_preserve_boundaries(self):
+        cases = (
+            ("-    \n    ```\n  code;\n", []),
+            ("-\n\n  text; y\n", [(3, 7)]),
+            ("- <div>\n  text; y\n\n  after; z\n", [(2, 7), (4, 8)]),
+            ("- a\n  > - <div>\n>   ~~~\n>   code; y\n>   ~~~\n", []),
+        )
+        for text, positions in cases:
+            with self.subTest(text=text):
+                code, report = self.run_linter(text)
+                self.assertEqual((code, report["count"]), (int(bool(positions)), len(positions)))
+                self.assertEqual(
+                    [(v["line"], v["col"], v["rule"]) for v in report["violations"]],
+                    [(line, col, "semicolon") for line, col in positions],
+                )
+
     def test_invalid_utf8_file_is_a_cli_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.md"
