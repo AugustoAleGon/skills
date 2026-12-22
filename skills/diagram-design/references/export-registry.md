@@ -26,7 +26,7 @@ For `<svg data-diagram="procedure-chart">`, include each block's authored `data-
 The upstream repository checkout provides a deterministic, validated export of this extension without a browser. The checker is not bundled in the installed skill; use the documented schema and check the authored IDs, endpoints, and relationships manually there.
 
 ```sh
-python3 scripts/verify-procedure-chart.py --registry path/to/chart.html > path/to/chart.registry.json
+python3 <repo-root>/scripts/verify-procedure-chart.py --registry path/to/chart.html > path/to/chart.registry.json
 ```
 
 That CLI refuses an invalid chart rather than projecting it; it returns `source`, `blocks`, and `connectors`. Use a new output path (or stage the result before replacing a good sidecar).

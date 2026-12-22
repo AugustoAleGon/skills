@@ -1,8 +1,8 @@
 # Diagram Design provenance
 
 - Source: https://github.com/cathrynlavery/diagram-design
-- Pinned commit: `649625125295c9befca4151a6c06838d2f735fd4`.
-- Previous pin: `d6783b4a0ea703f0b8f67df3c0295b6bd0fc49a8`.
+- Pinned commit: `70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc`.
+- Previous pin: `649625125295c9befca4151a6c06838d2f735fd4`.
 - Imported paths: `skills/diagram-design/`, repository-root `LICENSE`, and
   `THIRD_PARTY_LICENSES.md`.
 - License: MIT, copyright (c) 2025 Cathryn Lavery. See [LICENSE](LICENSE).
@@ -22,13 +22,25 @@
   PlantUML graph-analysis fixes (including parallel undirected associations and
   undirected self-loops), Unicode-only SVG filename support, intrinsic `width`/
   `height` derivation from `viewBox` on unsized standalone SVG exports, and the
-  improved static geometry and HTML checks (including inline CSS and inherited
-  connector markers).
+  improved static geometry and HTML checks (including inline CSS, inherited
+  connector markers, and free-standing / paper-masked text collision detection
+  against neighbouring node boxes and same-line siblings).
+- Adopted the long-lane repeating swimlane watermark guidance and gallery
+  example (`assets/example-swimlane-long.html`), fixed `CREATE` label placement
+  in the state-machine examples, aligned the `balanced` import detail budget to
+  `≤9` nodes / `≤12` edges, adopted the requested all-sans brand-match
+  typography exception across `SKILL.md` and style/preset/onboarding references,
+  and updated `profiles.md` and `onboarding.md` for `default.md` refresh and
+  manual token mapping onto existing rows.
 - Added installation-root path resolution, standalone invocation, dependency,
   browser-input safety, and network/offline guidance to the entry point.
-- Qualified upstream repository-only checks, including the Packet structure,
-  Procedure chart, and contrast validators. Documented the packaged checks,
-  schema, and manual verification instead.
+  Omitted the upstream "Two script locations" intro naming 12 helpers (which
+  includes omitted `report_issue.py` and `mcp_server.py`) in favor of the
+  existing standalone installation section documenting the ten bundled helpers.
+- Qualified upstream repository-only checks (using `<repo-root>/scripts/...`
+  where shown), including the Packet structure, Procedure chart, and contrast
+  validators. Documented the packaged checks, schema, and manual verification
+  instead.
 - Kept preview and export independent of plugin commands. Both require trusted
   input and authorization for network requests; Playwright and Chromium remain
   optional. Kept the existing PDF implementation and its preflight; the upstream
@@ -39,7 +51,8 @@
   summaries for unselected Mermaid blocks instead of the upstream
   `not selected` format, without reparsing blocks already selected.
 - Omitted repository plugin registrations, commands, hooks, website,
-  maintainer tooling, the MCP server, and GitHub issue reporting. Kept
+  maintainer tooling, the MCP server, and GitHub issue reporting (including
+  upstream's `--check-duplicates` opt-in change to `report_issue.py`). Kept
   standalone doctor guidance instead of adding marketplace, Pi pinning,
   or organization-mirror setup. No dependency installation or host
   configuration occurs when importing this skill.

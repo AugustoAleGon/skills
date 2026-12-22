@@ -26,7 +26,7 @@ The shipped static SVG declares `data-diagram-type="packet-structure"` and uses:
 - in each field, one rectangle followed by `text[data-packet-label="name"]` and `text[data-packet-label="range"]`;
 - a visible `text[data-packet-source-label="true"]` naming the source and the complete bit length.
 
-The upstream repository's `scripts/verify-packet-structure.py --all` checks the three examples and their data parity; it is not bundled. In the installed skill, run `scripts/self_check.py` and compare the visible ruler, field geometry, printed labels, complete row coverage, and source caption against the source data. Inspect the preview for painted clipping when rendering is authorized and available. The static label-fit bound is not a font-shaping engine.
+The upstream repository's `python3 <repo-root>/scripts/verify-packet-structure.py --all` checks the three examples and their data parity; it is not bundled. In the installed skill, run `scripts/self_check.py` and compare the visible ruler, field geometry, printed labels, complete row coverage, and source caption against the source data. Inspect the preview for painted clipping when rendering is authorized and available. The static label-fit bound is not a font-shaping engine.
 
 This verifier checks consistency between authored data and its drawing. It does not parse a protocol specification or establish that the authored offsets describe a real protocol. It intentionally refuses transforms, arbitrary SVG elements, animation, SVG inline styles and page styles outside the shared static template.
 

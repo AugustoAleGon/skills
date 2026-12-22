@@ -383,6 +383,32 @@ class DiagramDesignTests(unittest.TestCase):
         self.assertEqual(result.stderr, "")
         self.assertEqual(result.stdout, f"OK {example}\n")
 
+    def test_long_swimlane_example_and_free_text_collision_checks(self):
+        gallery = (BUNDLE / "assets/index.html").read_text(encoding="utf-8")
+        self.assertIn('data-type="swimlane-long"', gallery)
+        for asset in ("example-swimlane-long.html", "example-state.html",
+                      "example-state-dark.html", "example-state-full.html"):
+            with self.subTest(asset=asset):
+                result = self.run_helper("self_check.py", BUNDLE / "assets" / asset)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        with tempfile.TemporaryDirectory(prefix="diagram-design-free-text-") as temp:
+            path = Path(temp) / "collision.html"
+            path.write_text(
+                '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>T</title></head><body>'
+                '<svg viewBox="0 0 400 200" role="img" aria-labelledby="t-title t-desc">'
+                '<title id="t-title">T</title><desc id="t-desc">D</desc>'
+                '<rect width="100%" height="100%" fill="#f5f5f5"/>'
+                '<rect x="120" y="60" width="100" height="48" fill="#ffffff" stroke="#2d3142"/>'
+                '<text x="70" y="88" font-size="12" font-family="Geist, sans-serif" fill="#2d3142">'
+                'Free label colliding</text>'
+                '</svg></body></html>',
+                encoding="utf-8",
+            )
+            result = self.run_helper("self_check.py", path)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("free-standing text", result.stdout + result.stderr)
+
     def test_pdf_cli_preflight_runs_without_playwright(self):
         script = BUNDLE / "scripts/export_pdf.py"
 
