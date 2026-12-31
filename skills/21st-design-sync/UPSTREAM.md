@@ -1,7 +1,7 @@
 # 21st-design-sync provenance
 
 - Source: https://github.com/21st-dev/skill
-- Pinned commit: `b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83`
+- Pinned commit: `1e6ac76b9a2f70eacda541bf017c5ac8cffa6ac2` (no upstream file changes in `skills/21st-design-sync/` since `b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83`)
 - Imported/adapted paths: `skills/21st-design-sync/` and root `LICENSE`.
 - License: Apache-2.0. Copyright 2026 21st.dev. See [LICENSE](LICENSE).
 - Upstream has no separate NOTICE file at this revision.

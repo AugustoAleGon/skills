@@ -66,10 +66,7 @@ does not install each skill's runtime dependencies or log into services.
 | [ui-ux-pro-max](skills/ui-ux-pro-max/SKILL.md) | Search local UI/UX guidance, palettes, typography, and stack-specific patterns |
 | [typescript-best-practices](skills/typescript-best-practices/SKILL.md) | Model types, validate boundaries, and derive types from schemas |
 | [uxaudit](skills/uxaudit/SKILL.md) | Audit usability, accessibility, interface quality, and user journeys |
-| [21st-cli-use](skills/21st-cli-use/SKILL.md) | Find, retrieve, and install 21st catalog items |
-| [21st-ui-build](skills/21st-ui-build/SKILL.md) | Build UI with project components and design tokens |
-| [21st-ui-explore](skills/21st-ui-explore/SKILL.md) | Create and compare local UI options |
-| [21st-ui-review](skills/21st-ui-review/SKILL.md) | Review frontend code and runtime behavior |
+| [21st](skills/21st/SKILL.md) | Find 21st UI references, compare options, build in project language, check UI code, and manage Taste |
 | [21st-design-sync](skills/21st-design-sync/SKILL.md) | Prepare light/dark theme CSS and publish it when requested |
 | [21st-registry](skills/21st-registry/SKILL.md) | Prepare components locally and manage themes, template listings, and metadata |
 | [ponytail](skills/ponytail/SKILL.md) | Implement the smallest complete change without dropping safety or checks |
@@ -84,7 +81,7 @@ Ask the agent to use a skill by name. For example:
 ```text
 Use asd-ste100 to clarify this tool description without changing its meaning.
 Use vercel-react-best-practices to review this page's loading performance.
-Use 21st-ui-build to implement this pricing page with our existing components.
+Use 21st to implement this pricing page with our existing components.
 ```
 
 Codex also supports `$skill-name` invocation. Each skill includes its own
@@ -151,21 +148,28 @@ Claude Code / Cursor: /uxaudit my-app --url http://localhost:3000
 Codex:               $uxaudit my-app --url http://localhost:3000
 ```
 
-The six **21st skills use the active agent's current model**. They exclude
-hosted `21st-ai` and require no second AI subscription or model switch. Local
-UI work can proceed without a 21st account. These skills do not change host
-model settings or disable other tools.
+The three **21st skills use the active agent's current model**. Upstream
+consolidated `21st-cli-use`, `21st-ui-build`, `21st-ui-explore`, and
+`21st-ui-review` into `21st`; this collection mirrors that consolidation while
+excluding hosted `21st-ai` component generation and omitting `21st-video`. No
+second AI subscription or model switch is required, and local UI work can
+proceed without a 21st account. These skills do not change host model settings,
+write MCP config, or disable other tools automatically.
 
-Catalog and management operations use `@21st-dev/cli` 1.17.1 with Node.js 18+.
-Catalog access may require authentication and has account-dependent retrieval
-limits. Theme, template, and profile management requires an API key.
-The CLI includes telemetry. `search --context auto` sends project design
-context to the service, so these skills default to ordinary search.
+Catalog, Taste, canvas, PR visual diff, and management operations use optional
+already-configured 21st MCP tools or `@21st-dev/cli` (Node.js 18+; earlier
+tarball review covered 1.17.1, and newer subcommands are guarded behind
+`21st help all`). Catalog access may require authentication and has
+account-dependent retrieval limits. Theme, template, and profile management
+requires an API key. The CLI includes telemetry, and project-aware search
+(`--context auto` / `.21st/design.json`) transmits design context, so these
+skills keep context local by default.
 
 Remote component publishing, Studio checkout, and Studio rendering remain
 excluded because the automatic media pipeline may use additional AI models.
 Theme publication is public. Template listings enter moderation. See
-[21st workflow details and limits](skills/21st-registry/UPSTREAM.md).
+[21st provenance and limits](skills/21st/UPSTREAM.md) and
+[21st registry details](skills/21st-registry/UPSTREAM.md).
 Use this collection's installer source for updates to preserve these adaptations.
 
 Installation tests cover all three agents. Full host workflows, authenticated

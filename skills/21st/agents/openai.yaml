@@ -1,0 +1,4 @@
+interface:
+  display_name: "21st"
+  short_description: "Find, compare, build, and check UI with 21st"
+  default_prompt: "Use $21st with your current model to find references, compare options, build, or check UI using this project's design system."

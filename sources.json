@@ -49,53 +49,20 @@
       "local_path": "skills/uxaudit",
       "adaptation_notes": "skills/uxaudit/UPSTREAM.md"
     },
-    "21st-cli-use": {
+    "21st": {
       "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
+      "revision": "1e6ac76b9a2f70eacda541bf017c5ac8cffa6ac2",
       "paths": [
-        "skills/21st-cli-use",
+        "skills/21st",
         "LICENSE"
       ],
       "license": "Apache-2.0",
-      "local_path": "skills/21st-cli-use",
-      "adaptation_notes": "skills/21st-cli-use/UPSTREAM.md"
-    },
-    "21st-ui-build": {
-      "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
-      "paths": [
-        "skills/21st-ui-build",
-        "LICENSE"
-      ],
-      "license": "Apache-2.0",
-      "local_path": "skills/21st-ui-build",
-      "adaptation_notes": "skills/21st-ui-build/UPSTREAM.md"
-    },
-    "21st-ui-explore": {
-      "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
-      "paths": [
-        "skills/21st-ui-explore",
-        "LICENSE"
-      ],
-      "license": "Apache-2.0",
-      "local_path": "skills/21st-ui-explore",
-      "adaptation_notes": "skills/21st-ui-explore/UPSTREAM.md"
-    },
-    "21st-ui-review": {
-      "repository": "https://github.com/21st-dev/skill",
-      "revision": "15c7436c41dc88c54094f1be93ce53bda456b114",
-      "paths": [
-        "skills/21st-ui-review",
-        "LICENSE"
-      ],
-      "license": "Apache-2.0",
-      "local_path": "skills/21st-ui-review",
-      "adaptation_notes": "skills/21st-ui-review/UPSTREAM.md"
+      "local_path": "skills/21st",
+      "adaptation_notes": "skills/21st/UPSTREAM.md"
     },
     "21st-design-sync": {
       "repository": "https://github.com/21st-dev/skill",
-      "revision": "b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83",
+      "revision": "1e6ac76b9a2f70eacda541bf017c5ac8cffa6ac2",
       "paths": [
         "skills/21st-design-sync",
         "LICENSE"
@@ -106,7 +73,7 @@
     },
     "21st-registry": {
       "repository": "https://github.com/21st-dev/skill",
-      "revision": "b4a32b12f7ed89c510b64e2eb67ada97ce0d2b83",
+      "revision": "1e6ac76b9a2f70eacda541bf017c5ac8cffa6ac2",
       "paths": [
         "skills/21st-registry",
         "LICENSE"
