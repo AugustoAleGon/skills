@@ -1,8 +1,8 @@
 # Diagram Design provenance
 
 - Source: https://github.com/cathrynlavery/diagram-design
-- Pinned commit: `70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc`.
-- Previous pin: `649625125295c9befca4151a6c06838d2f735fd4`.
+- Pinned commit: `faa9d4fdd6a57736fa5061c33e97e0e6ce86b16f`.
+- Previous pin: `70eafe3b5ab4637a3a6fb6a18b5dc1d4f961c3bc`.
 - Imported paths: `skills/diagram-design/`, repository-root `LICENSE`, and
   `THIRD_PARTY_LICENSES.md`.
 - License: MIT, copyright (c) 2025 Cathryn Lavery. See [LICENSE](LICENSE).
@@ -12,6 +12,26 @@
 
 ## Local adaptations
 
+- Adopted the **Route strip** and **Context map** semantic patterns, the
+  **Punch card** Unit Grid variant, the **Diagrams of a codebase** evidence-and-
+  claims-ledger procedure, and their nine gallery examples (`example-architecture-context-map*`,
+  `example-punch-card*`, `example-timeline-route-strip*`) plus updated gallery
+  index and Git graph / Schedule network / template fixes. Extracted the
+  visual-type guide (`references/visual-type-guide.md`) and drawing checklist
+  (`references/drawing-checklist.md`) from `SKILL.md` while keeping our
+  standalone installation, preview authorization, and omitted issue-reporting
+  decisions (omitting `references/reporting.md` and `scripts/report_issue.py`).
+- Adopted opt-in Simplified Chinese webfont guidance and `export_svg.py`
+  hardening (live Google Fonts `<link>` detection, SC `@import`, 16 MiB cap,
+  unclosed-markup and active-SVG-element refusals, symlink/overwrite guards,
+  single-pass ID selector retargeting, and UTF-8 stdio), `export_png.py` /
+  `export_pdf.py` Chromium sandboxed-first launch with resolver blocking,
+  request allowlist, proxy font fetching, and `--channel` selection (plus
+  matching `references/doctor.md` channel probing), `self_check.py`
+  namespace-aware unsafe element/attribute and linear CSS checks, and
+  linear-time / security hardening in `drawio_extract.py`, `mermaid_extract.py`
+  (preserving missing-closing-bracket rejection and legacy unselected block
+  summaries), `plantuml_extract.py`, and `verify_problem_investigation.py`.
 - Added Packet structure and Procedure chart types and gallery examples,
   Problem-investigation decomposition and its packaged checker, interactive
   topology with a single pinned controller, and the Blueprint, Mono-print, and
@@ -51,10 +71,11 @@
   summaries for unselected Mermaid blocks instead of the upstream
   `not selected` format, without reparsing blocks already selected.
 - Omitted repository plugin registrations, commands, hooks, website,
-  maintainer tooling, the MCP server, and GitHub issue reporting (including
-  upstream's `--check-duplicates` opt-in change to `report_issue.py`). Kept
-  standalone doctor guidance instead of adding marketplace, Pi pinning,
-  or organization-mirror setup. No dependency installation or host
+  maintainer tooling, the MCP server (`scripts/mcp_server.py`), and GitHub
+  issue reporting (`references/reporting.md`, `scripts/report_issue.py`,
+  including upstream's `--check-duplicates` opt-in change). Kept standalone
+  doctor guidance (adding `--channel` probing) instead of adding marketplace,
+  Pi pinning, or organization-mirror setup. No dependency installation or host
   configuration occurs when importing this skill.
 - Preserved onboarding consent, profile handling, and the installed-skill
   diagnostic mode. Unattended runs may use the default only when the

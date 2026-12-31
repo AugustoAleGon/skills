@@ -409,6 +409,66 @@ class DiagramDesignTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("free-standing text", result.stdout + result.stderr)
 
+    def test_new_variants_pass_self_check_and_svg_export_enforces_safety(self):
+        gallery = (BUNDLE / "assets/index.html").read_text(encoding="utf-8")
+        for kind in ("architecture-context-map", "timeline-route-strip", "punch-card"):
+            self.assertIn(f'data-type="{kind}"', gallery)
+            for suffix in ("", "-dark", "-full"):
+                name = f"example-{kind}{suffix}.html"
+                with self.subTest(asset=name):
+                    result = self.run_helper("self_check.py", BUNDLE / "assets" / name)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        with tempfile.TemporaryDirectory(prefix="diagram-design-svg-hardening-") as temp:
+            plain = Path(temp) / "plain.html"
+            plain_out = Path(temp) / "plain.svg"
+            plain.write_text(
+                '<!doctype html><html><body>'
+                '<svg viewBox="0 0 200 100"><rect width="200" height="100" fill="#f5f5f5"/></svg>'
+                '</body></html>',
+                encoding="utf-8",
+            )
+            res = self.run_helper("export_svg.py", plain, plain_out)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertNotIn("fonts.googleapis.com", plain_out.read_text(encoding="utf-8"))
+
+            sc = Path(temp) / "sc.html"
+            sc_out = Path(temp) / "sc.svg"
+            sc.write_text(
+                '<!doctype html><html><head>'
+                '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400&display=swap">'
+                '</head><body>'
+                '<svg viewBox="0 0 200 100"><rect width="200" height="100" fill="#f5f5f5"/></svg>'
+                '</body></html>',
+                encoding="utf-8",
+            )
+            res_sc = self.run_helper("export_svg.py", sc, sc_out)
+            self.assertEqual(res_sc.returncode, 0, res_sc.stderr)
+            self.assertIn("Noto+Sans+SC", sc_out.read_text(encoding="utf-8"))
+
+            unsafe = Path(temp) / "unsafe.html"
+            unsafe_out = Path(temp) / "unsafe.svg"
+            unsafe.write_text(
+                '<!doctype html><html><body>'
+                '<svg viewBox="0 0 200 100"><rect width="10" height="10" onclick="alert(1)"/></svg>'
+                '</body></html>',
+                encoding="utf-8",
+            )
+            res_unsafe = self.run_helper("export_svg.py", unsafe, unsafe_out)
+            self.assertEqual(res_unsafe.returncode, 2)
+            self.assertFalse(unsafe_out.exists())
+
+    def test_quadrant_title_like_point_and_acc_title_coexist(self):
+        result = self.run_mermaid(
+            'quadrantChart\n'
+            'accTitle: Phase: [beta]\n'
+            'Title of X: [0.2, 0.8]\n',
+            "--json",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        diagram = json.loads(result.stdout)["diagrams"][0]
+        self.assertEqual(diagram["points"], [{"label": "Title of X", "x": 0.2, "y": 0.8}])
+
     def test_pdf_cli_preflight_runs_without_playwright(self):
         script = BUNDLE / "scripts/export_pdf.py"
 
