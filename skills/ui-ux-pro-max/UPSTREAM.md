@@ -1,7 +1,7 @@
 # Upstream provenance
 
 - Repository: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>
-- Revision: `1752d28c14474ef8e2240e8732898e0fe8de7c71`
+- Revision: `c5bf3c9aa812be584b444577f8699df2a906097e`
 - Imported paths: `.claude/skills/ui-ux-pro-max/**`, repository-root `LICENSE`
 - License: MIT; the upstream root `LICENSE` is included as `LICENSE`.
 
@@ -25,6 +25,16 @@ The following upstream tests or cases depend on repository-level tools absent fr
 - The Node round-trip in `scripts/tests/test_design_system_tokens.py` — depends on the repository-only `cli/assets/skills/design-system/scripts/generate-tokens.cjs`. Retain the standalone token export, persistence, and CLI checks.
 
 ## Update history
+
+### 2026-12-31 — `c5bf3c9aa812be584b444577f8699df2a906097e`
+
+Reviewed the upstream changes from `1752d28c14474ef8e2240e8732898e0fe8de7c71` and imported:
+
+- Missing/unreadable required data-file hardening (`DataFileError` and `_read_csv_rows` in `design_system.py`, `exit_with_error` and non-zero exit handling in `search.py` for domain, stack, and `--design-system` text/JSON modes), plus `scripts/tests/test_missing_data_files.py`.
+- Search and catalog fixes: everyday local-business and store/pharmacy keywords in `products.csv` plus `"drug store"` / `"medical store"` synonyms in `core.py`, `供电商`/`供電商` lookbehind fix so power-supplier queries do not match e-commerce, 3-digit CSS shorthand hex color lookup (`#abc` -> `#aabbcc`), and BCP 47 explicit Chinese script precedence (`zh-Hans-TW`, `zh-Hant-CN`) in `design_system.py`.
+- Stack freshness updates: React Server Components security floor raised to `19.2.9+` / `19.3.1+` (CVE-2026-126187) in `data/stacks/react.csv` and Three.js raycaster/touch NDC offset using `canvas.getBoundingClientRect()` in `data/stacks/threejs.csv`, plus matching bundled unit tests.
+
+Preserved the existing local CLI JSON shape, Master/sidecar persistence safeguards, and standalone `unittest` invocation docs. Did not import the `scripts/tests/fixtures/relevance-thresholds.json` runtime fingerprint update because the repository-only relevance evaluator is not shipped here.
 
 ### 2026-12-22 — `1752d28c14474ef8e2240e8732898e0fe8de7c71`
 

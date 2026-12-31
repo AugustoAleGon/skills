@@ -137,6 +137,31 @@ class UiUxProMaxCliTests(unittest.TestCase):
             self.assertTrue((Path(first_dir) / "MASTER.md").is_file())
             self.assertTrue((Path(second_dir) / "MASTER.md").is_file())
 
+    def test_store_aliases_shorthand_hex_and_missing_data_error(self):
+        store = self.run_cli("coffee shop website", "--domain", "product", "--json", "-n", "1", cwd=self.scratch_root)
+        self.assertEqual((0, ""), (store.returncode, store.stderr))
+        self.assertEqual("Bakery/Cafe", json.loads(store.stdout)["results"][0]["Product Type"])
+
+        power = self.run_cli("供电商网站", "--domain", "product", "--json", cwd=self.scratch_root)
+        self.assertEqual((0, ""), (power.returncode, power.stderr))
+        self.assertEqual(0, json.loads(power.stdout)["count"])
+
+        shorthand = self.run_cli("#fff", "--domain", "color", "--json", "-n", "1", cwd=self.scratch_root)
+        self.assertEqual((0, ""), (shorthand.returncode, shorthand.stderr))
+        self.assertGreater(json.loads(shorthand.stdout)["count"], 0)
+
+        with tempfile.TemporaryDirectory(prefix="missing data ") as raw_tmp:
+            broken = Path(raw_tmp) / "skill"
+            shutil.copytree(SKILL_SOURCE, broken)
+            (broken / "data" / "styles.csv").unlink()
+            proc = subprocess.run(
+                [sys.executable, str(broken / "scripts" / "search.py"), "saas dashboard", "--design-system", "--json"],
+                cwd=raw_tmp, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(1, proc.returncode)
+            self.assertIn("styles.csv", json.loads(proc.stdout)["error"])
+            self.assertIn("Error:", proc.stderr)
+
     def test_mixed_script_preview_keeps_requested_chrome_direction_and_matching_fonts(self):
         with tempfile.TemporaryDirectory(prefix="localized preview ") as raw_output:
             result = self.run_cli(
