@@ -296,6 +296,193 @@
       "license": "MIT",
       "local_path": "skills/rust-review",
       "adaptation_notes": "skills/rust-review/UPSTREAM.md"
+    },
+    "animate-expo": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/animate-expo",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/animate-expo",
+      "adaptation_notes": "skills/animate-expo/UPSTREAM.md"
+    },
+    "animation-vocabulary": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/animation-vocabulary",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/animation-vocabulary",
+      "adaptation_notes": "skills/animation-vocabulary/UPSTREAM.md"
+    },
+    "apple-design": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/apple-design",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/apple-design",
+      "adaptation_notes": "skills/apple-design/UPSTREAM.md"
+    },
+    "ask-emil": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/ask-emil",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/ask-emil",
+      "adaptation_notes": "skills/ask-emil/UPSTREAM.md"
+    },
+    "ask-sonner": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/ask-sonner",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/ask-sonner",
+      "adaptation_notes": "skills/ask-sonner/UPSTREAM.md"
+    },
+    "break-ui": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/break-ui",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/break-ui",
+      "adaptation_notes": "skills/break-ui/UPSTREAM.md"
+    },
+    "choreograph": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/choreograph",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/choreograph",
+      "adaptation_notes": "skills/choreograph/UPSTREAM.md"
+    },
+    "emil-design-eng": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/emil-design-eng",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/emil-design-eng",
+      "adaptation_notes": "skills/emil-design-eng/UPSTREAM.md"
+    },
+    "fix-layout-shift": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/fix-layout-shift",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/fix-layout-shift",
+      "adaptation_notes": "skills/fix-layout-shift/UPSTREAM.md"
+    },
+    "gestures": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/gestures",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/gestures",
+      "adaptation_notes": "skills/gestures/UPSTREAM.md"
+    },
+    "improve-animations": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/improve-animations",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/improve-animations",
+      "adaptation_notes": "skills/improve-animations/UPSTREAM.md"
+    },
+    "learn-taste": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/learn-taste",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/learn-taste",
+      "adaptation_notes": "skills/learn-taste/UPSTREAM.md"
+    },
+    "mobile-native": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/mobile-native",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/mobile-native",
+      "adaptation_notes": "skills/mobile-native/UPSTREAM.md"
+    },
+    "pick-ui-library": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/pick-ui-library",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/pick-ui-library",
+      "adaptation_notes": "skills/pick-ui-library/UPSTREAM.md"
+    },
+    "prototype": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/prototype",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/prototype",
+      "adaptation_notes": "skills/prototype/UPSTREAM.md"
+    },
+    "ui-research": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/ui-research",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/ui-research",
+      "adaptation_notes": "skills/ui-research/UPSTREAM.md"
+    },
+    "write-swift": {
+      "repository": "https://github.com/emilkowalski/skills",
+      "revision": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "paths": [
+        "skills/write-swift",
+        "LICENSE"
+      ],
+      "license": "MIT",
+      "local_path": "skills/write-swift",
+      "adaptation_notes": "skills/write-swift/UPSTREAM.md"
     }
   }
 }

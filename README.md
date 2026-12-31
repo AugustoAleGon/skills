@@ -50,6 +50,23 @@ does not install each skill's runtime dependencies or log into services.
 
 | Skill | Purpose |
 | --- | --- |
+| [emil-design-eng](skills/emil-design-eng/SKILL.md) | Build and polish web UI motion, curves, timing, and interaction craft |
+| [animate-expo](skills/animate-expo/SKILL.md) | Build React Native and Expo animations, gestures, sheets, and haptics |
+| [improve-animations](skills/improve-animations/SKILL.md) | Review, audit, find, remove, interrupt-test, and optimize existing animations |
+| [choreograph](skills/choreograph/SKILL.md) | Coordinate multi-element staggers, entrances, view swaps, and morphs |
+| [gestures](skills/gestures/SKILL.md) | Build interruptible drag, swipe, fling, and sheet gesture interactions |
+| [apple-design](skills/apple-design/SKILL.md) | Apply Apple's interface design and fluid motion principles on the web |
+| [animation-vocabulary](skills/animation-vocabulary/SKILL.md) | Reverse-lookup exact motion and animation terminology from plain descriptions |
+| [pick-ui-library](skills/pick-ui-library/SKILL.md) | Choose a curated frontend library for UI primitives, toasts, drawers, or charts |
+| [ui-research](skills/ui-research/SKILL.md) | Research real product UI patterns and produce a concrete recommendation or handoff |
+| [prototype](skills/prototype/SKILL.md) | Build genuinely distinct UI variants behind a live visual picker |
+| [mobile-native](skills/mobile-native/SKILL.md) | Fix mobile-web tells (sticky hover, 100vh, input zoom, safe areas, tap lag) |
+| [break-ui](skills/break-ui/SKILL.md) | Stress-test UI components with worst-case data behind a live toggle |
+| [fix-layout-shift](skills/fix-layout-shift/SKILL.md) | Diagnose and fix CLS and post-interaction layout shifts with optional Playwright capture |
+| [learn-taste](skills/learn-taste/SKILL.md) | Turn session design corrections into explicit rules in `DESIGN.md` |
+| [ask-emil](skills/ask-emil/SKILL.md) | Route a UI, animation, or Swift situation to the matching Emil Kowalski skill |
+| [ask-sonner](skills/ask-sonner/SKILL.md) | Set up, style, and troubleshoot Sonner toasts in React |
+| [write-swift](skills/write-swift/SKILL.md) | Write modern Swift and Swift 6 concurrency code |
 | [rust-best-practices](skills/rust-best-practices/SKILL.md) | Write idiomatic, robust Rust using five distilled style and API guides |
 | [rust-review](skills/rust-review/SKILL.md) | Review Rust code and report prioritized findings that cite the rule broken |
 | [rust-port](skills/rust-port/SKILL.md) | Port C, C++, Python, Go, or JavaScript/TypeScript code to idiomatic Rust |
@@ -88,6 +105,18 @@ Codex also supports `$skill-name` invocation. Each skill includes its own
 instructions, examples, and links to further guidance.
 
 ## Requirements and limits
+
+- **Emil Kowalski UI, motion, and Swift skills:** Seventeen standalone MIT-licensed
+  skills imported from `emilkowalski/skills` (not the upstream Claude plugin). No
+  plugin namespacing (`/emil:*`), hooks, or host configuration are installed, and
+  each skill installs independently; `ask-emil`, `emil-design-eng`, and `gestures`
+  treat companion skills as optional. Most are text-only guidance with no bundled
+  scripts. Automated measurement in `fix-layout-shift` requires user permission and
+  Playwright (`playwright-core`), Chrome, and `ffmpeg` in the target project (with a
+  DevTools/code-review fallback). Live inspection in `ui-research` requires host
+  browser/web access; `improve-animations` audit execution uses optional subagents
+  and worktrees when the host supports them; `animate-expo` and `write-swift` rely
+  on the user's Expo or Swift toolchain. See [provenance](skills/emil-design-eng/UPSTREAM.md).
 
 - **Rust skills:** Three standalone skills from BeautifulRust, text-only guidance.
   The checks they recommend (`cargo fmt`, `cargo clippy`, `cargo test`) need a Rust
